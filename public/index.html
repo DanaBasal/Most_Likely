@@ -105,6 +105,8 @@ button.on{background:var(--ink)!important;color:#2a0a14!important}
 .mk{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #14060c}
 .mk span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;background:#14060ccc;padding:0 4px;border-radius:4px}
 .ends{display:flex;justify-content:space-between;margin-top:22px;font-size:15px}
+.fkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fkrow div{display:flex;gap:6px}.fkrow button{padding:0 10px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:#2a0a14;padding:10px 16px;border-radius:12px;font-weight:600;transition:transform .3s;max-width:90vw}
 #toast.on{transform:translate(-50%,0)}
 </style>
@@ -1045,7 +1047,38 @@ GAMES.wave={name:'Wavelength',blurb:'Read each other\'s minds on a sliding scale
 const wpts=(v,t)=>{const d=Math.abs(v-t);return d<=4?4:d<=10?3:d<=17?2:0};
 function waveScore(g,rs){let s={...g.scores};let tot=0;rs.forEach(p=>{const n=wpts(p.v,g.target);tot+=n;s=add(s,p.id,n)});if(rs.length)s=add(s,g.giver,Math.round(tot/rs.length));return s}
 
-const ORDER=['mlt','headsup','imposter','nhie','wst','tod','wyr','flags','bluff','twotruths','fishbowl','wave','mafia'];
+
+let fk={},fkR=0;
+const FL={f:'Fuck',k:'Kiss',x:'Kill'};
+GAMES.fkk={name:'Fuck, Kiss, Kill',blurb:'Three names, three fates. Bring your own list.',
+  how:'Paste in a list of names. Each round shows three of them, and everyone secretly picks who they\'d fuck, kiss and kill. Then the votes are revealed, names and all.',
+  min:2,
+  opts:()=>{let s='';try{s=localStorage.getItem('fkk-names')||''}catch(e){}return `<p class="lbl">Names (one per line or separated by commas)</p><textarea id="fkkNames" rows="7" placeholder="Hot Tom, Pilot Tom, Kabir…">${esc(s)}</textarea><p class="mute sm">The list stays on this phone and in the current game only. It's never saved in the website's files.</p>`},
+  start(){
+    const raw=($('fkkNames')||{}).value||'';
+    const names=[...new Map(raw.split(/[\n,]+/).map(s=>s.trim().replace(/^["'“”]+|["'“”]+$/g,'').trim()).filter(Boolean).map(n=>[n.toLowerCase(),n])).values()];
+    if(names.length<3){toast('Add at least 3 names');return null}
+    try{localStorage.setItem('fkk-names',raw)}catch(e){}
+    return {names,trio:shuf(names).slice(0,3)};
+  },
+  view(g){
+    const an=anim(g);if(fkR!==g.round){fk={};fkR=g.round}
+    const top=dark(`<p class="mute">Fuck, kiss or kill?</p><p class="big2">${g.trio.map(esc).join(' · ')}</p>`,an);
+    if(!allIn(g)){
+      if(myV(g))return top+say('Locked in. Waiting for everyone else.')+counter(g,null,'locked in');
+      const ok=[0,1,2].every(i=>fk[i]);
+      return top+`<div class="col">${g.trio.map((n,i)=>`<div class="fkrow"><b>${esc(n)}</b><div>${['f','k','x'].map(c=>`<button data-a="fk" data-x="${i}${c}" class="${fk[i]===c?'on':''}">${FL[c]}</button>`).join('')}</div></div>`).join('')}</div><button class="big next" data-a="fklock" ${ok?'':'disabled'}>Lock in</button>`+counter(g,null,'locked in');
+    }
+    const rs=resp(g),by=(i,c)=>rs.filter(p=>String(p.v)[i]===c).map(p=>nm(p.id));
+    return top+`<div class="col">${g.trio.map((n,i)=>{const w=['f','k','x'].sort((a,b)=>by(i,b).length-by(i,a).length)[0];return `<div class="res"><b>${esc(n)} — mostly ${FL[w]}</b>${['f','k','x'].map(c=>`<span>${FL[c]} (${by(i,c).length}): ${by(i,c).join(', ')||'nobody'}</span>`).join('')}</div>`}).join('')}</div>`+nextBtn('Next three');
+  },
+  act(a,x,g){
+    if(a==='fk'){const i=+x[0],c=x[1];for(const k in fk)if(fk[k]===c)delete fk[k];fk[i]=c;lastHtml='';render()}
+    else if(a==='fklock'){if([0,1,2].every(i=>fk[i]))P({v:[0,1,2].map(i=>fk[i]).join(''),vr:g.round})}
+    else if(a==='next')G({trio:shuf(g.names).slice(0,3),round:R()});
+  }};
+
+const ORDER=['mlt','fkk','headsup','imposter','nhie','wst','tod','wyr','flags','bluff','twotruths','fishbowl','wave','mafia'];
 
 /* ---------- screens ---------- */
 function err(t){const e=$('err');if(e)e.textContent=t}
@@ -1086,7 +1119,7 @@ document.addEventListener('click',e=>{
   if(a==='pickgame')return GS({app:x,status:'lobby',round:R()});
   if(a==='menu')return GS({status:'menu',round:R()});
   if(a==='opt'){OPT[b.dataset.k]=x;lastHtml='';return render()}
-  if(a==='start')return GS({app:g.app,status:'play',round:R(),force:0,...GAMES[g.app].start()});
+  if(a==='start'){const d=GAMES[g.app].start();if(!d)return;return GS({app:g.app,status:'play',round:R(),force:0,...d})}
   if(a==='end')return G({status:'lobby',round:R()});
   if(a==='leave')return delP(me);
   if(a==='kick')return delP(x);
