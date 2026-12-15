@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Most likely to</title>
+<meta name="claude:search" content="A multiplayer party game: friends open the same link on their phones, add their names to a shared lobby and play together. Two ways to play: a secret-question mode where the asker taps a name and a coin flip decides if the question is revealed, and a group vote mode where the question is revealed only on a majority. Two decks: juicy truth questions and an adults-only NSFW deck. Dark neon-red party look, like Paranoia or Most Likely To.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14060c;--card:#22101a;--ink:#fff3f6;--mute:#c9a3b3;--hot:#ff2d6f;--gold:#ffc83d;--line:#3e1a2b;--chip:#3a1526}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% -10%,#4a0d25 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.q{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;background:var(--chip);font-weight:600;padding:0 16px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+.hide{display:none!important}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{text-align:center;margin-bottom:20px}
+header h1{font-size:clamp(36px,9vw,54px);color:var(--hot);text-shadow:0 0 28px #ff2d6f88}
+header p{margin:6px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
+.big{width:100%;min-height:56px;font-size:18px;border-radius:16px;background:var(--hot);color:#fff;font-weight:800}
+.status{text-align:center;padding:30px 20px}
+</style>
+<header><h1>Most likely to</h1><p class="mute" id="sub">Everyone opens this link on their own phone.</p></header>
+<section id="status" class="panel status"><p>Connecting to the game room…</p></section>
+
+<style>
+.add{display:flex;gap:8px}
+.add input{flex:1;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#14060c}
+.add button{background:var(--hot);color:#fff;font-weight:800}
+</style>
+<section id="join" class="panel hide">
+  <h2 style="font-size:24px;margin-bottom:12px">What's your name?</h2>
+  <form class="add" id="joinForm">
+    <input id="nameIn" placeholder="Your name" maxlength="20" autocomplete="off" aria-label="Your name">
+    <button type="submit">Join</button>
+  </form>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:var(--chip);border-radius:999px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:6px;font-weight:600}
+.chip.me{background:var(--ink);color:#2a0a14}
+.chip button{min-height:30px;width:30px;padding:0;border-radius:50%;background:#0003;line-height:1}
+.lbl{font-weight:800;margin:18px 0 8px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt{text-align:left;padding:14px;border-radius:16px;border:2px solid transparent;display:block;width:100%}
+.opt b{display:block;font-size:17px}
+.opt span{font-size:14px;font-weight:400;color:var(--mute)}
+.opt.on{border-color:var(--gold);background:#4a1a30}
+.opt.on.n{border-color:var(--hot)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.link{background:none;color:var(--mute);text-decoration:underline;padding:0 4px}
+</style>
+<section id="lobby" class="hide">
+  <div class="panel">
+    <div class="row2"><h2 style="font-size:24px">Who's playing</h2><button class="link" id="leaveBtn">Leave</button></div>
+    <div class="chips" id="chips"></div>
+    <p class="mute" style="font-size:14px;margin:8px 0 0">Waiting for friends? Send them this page's link.</p>
+  </div>
+  <div class="panel">
+    <p class="lbl" style="margin-top:0">How are we playing?</p>
+    <div class="opts" id="modeOpts">
+      <button class="opt" data-v="secret"><b>Secret question</b><span>Only the asker sees it. They name someone, then a coin flip decides if it gets revealed.</span></button>
+      <button class="opt" data-v="vote"><b>Group vote</b><span>Everyone sees it and votes. A majority reveals who got picked.</span></button>
+    </div>
+    <p class="lbl">Which deck?</p>
+    <div class="opts" id="deckOpts">
+      <button class="opt" data-v="truth"><b>Let's get down to the truth</b><span>Weirdly specific, slightly evil.</span></button>
+      <button class="opt n" data-v="nsfw"><b>NSFW</b><span>Filthy. 18+ only.</span></button>
+    </div>
+  </div>
+  <button class="big" id="startBtn">Start</button>
+  <p class="mute" id="startHint" style="text-align:center;font-size:14px"></p>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.pill{font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--gold);color:#2a0a14}
+.pill.nsfw{background:var(--hot);color:#fff}
+.card{border-radius:26px;padding:28px 22px;min-height:240px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 20px 60px #0008;background:var(--gold);color:#2a0a14}
+.card.nsfw{background:var(--hot);color:#fff}
+.card.dark{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:center;align-items:center}
+.card small{font-weight:800;font-size:15px;opacity:.8}
+.q{font-size:clamp(25px,6.2vw,36px);margin-top:10px}
+.pop{animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.94) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
+.say{margin:18px 0 8px;color:var(--mute);font-size:15px;text-align:center}
+.pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pick button{border-radius:999px}
+.pick button.on{background:var(--ink);color:#2a0a14}
+.coin{width:120px;height:120px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;font-family:"Bowlby One",sans-serif;font-size:20px;background:radial-gradient(circle at 35% 30%,#ffe79a,#ffc83d 55%,#c48a00);color:#5a3a00;box-shadow:0 8px 30px #ffc83d55}
+.coin.spin{animation:spin 1.6s cubic-bezier(.3,.6,.4,1)}
+@keyframes spin{from{transform:rotateY(0) translateY(0)}50%{transform:rotateY(900deg) translateY(-40px)}to{transform:rotateY(1800deg) translateY(0)}}
+.big2{font-family:"Bowlby One",sans-serif;font-size:clamp(28px,7vw,42px);line-height:1.05;margin:4px 0}
+.bars{margin-top:16px;width:100%}
+.bar{display:grid;grid-template-columns:7em 1fr 2em;gap:10px;align-items:center;margin:6px 0;font-size:15px;text-align:left}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar div{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--hot)}
+.bar b{text-align:right}
+.next{margin-top:18px}
+</style>
+<section id="play" class="hide">
+  <div class="top"><button id="endBtn">End game</button><span class="pill" id="pill"></span></div>
+  <div id="stage"></div>
+</section>
+
+</div>
+<script>
+{
+const DECKS={
+truth:[
+"have a secret finsta dedicated entirely to judging everyone in this room",
+"screenshot this group chat and send it to someone else to complain about us",
+"still check their ex's Spotify to see what they're listening to",
+"have a completely fake personality they only use on first dates",
+"keep receipts of every argument to bring up three years later",
+"go through someone's phone while they're in the shower",
+"call in sick and then post a story from a party that same night",
+"keep a shoebox of stuff from an ex hidden in their closet",
+"accidentally like a 2017 photo while deep-stalking someone",
+"ghost someone and then end up seated at the same table at a wedding",
+"get a tattoo of someone's name after dating for three weeks",
+"be the real reason a friend group split up",
+"say \"I'm 5 minutes away\" while still in the shower",
+"have a secret second Spotify account so nobody sees their real music taste",
+"start beef with a stranger in the comments and keep it going for days",
+"pretend not to speak English to escape a conversation",
+"steal someone's lunch from the office fridge and blame someone else",
+"\"forget\" their wallet on purpose every single time",
+"have a burner account just to watch one specific person's stories",
+"send a 7-minute voice note about absolutely nothing",
+"have practiced their Oscar acceptance speech in the mirror",
+"know everyone's business but never share a single thing about their own",
+"talk trash about someone and then be a bridesmaid at their wedding",
+"fall in love with a stranger at an airport and never see them again",
+"date two people in the same friend group without either of them knowing",
+"invent a fake partner to get out of a situationship",
+"Google themselves at least once a week",
+"win every argument in the shower and lose every one in real life",
+"be secretly way richer than they let on",
+"end a relationship because of how the other person chews",
+"text \"u up?\" to someone they swore they were completely over",
+"accidentally join a cult because the people were really nice",
+"have a search history that would put them on a government watchlist",
+"still not be over someone they dated for two weeks years ago",
+"read every message in the group chat and never, ever reply",
+"move to another country just to avoid one person",
+"tell a lie so big they now have to live it forever",
+"date someone purely because their name sounded hot",
+"hide snacks from their roommate inside a shoe",
+"fake an accent for an entire vacation",
+"schedule a breakup text and then go to sleep",
+"be in a secret group chat about the rest of us",
+"hook up with a friend's ex and act shocked when it comes out",
+"be emotionally devastated for a week over a fictional character",
+"bring a PowerPoint presentation to an argument with their partner",
+"have a crush on a friend's dad and never say a word about it",
+"keep a ranked list of everyone they've ever kissed in their Notes app",
+"fake a phone call to escape someone and get caught when their phone actually rings",
+"cry at a commercial and deny it with their whole chest",
+"get removed from the family WhatsApp group",
+"have a backup person they text whenever they're bored",
+"lie about reading a book just to win an argument",
+"know roughly how much money everyone in this room makes",
+"get emotionally attached to their Uber driver after one ride",
+"pretend to know every word of a song at a concert and get them all wrong",
+"ask a waiter to move tables three times in one meal",
+"have a 12-step skincare routine but never drink water",
+"have a full therapy session with their pet at least once a week",
+"start a rumor and then forget they were the one who started it",
+"still owe someone in this room money and hope they forgot"
+],
+nsfw:[
+"have had sex in a fitting room",
+"have a folder of nudes organized by year",
+"have faked an orgasm so well it deserved an award",
+"have hooked up with someone and only learned their name the next morning",
+"have a secret OnlyFans subscription they'd die if we found",
+"be into being tied up",
+"have joined the mile-high club",
+"have sent a nude to the wrong person",
+"have had a threesome and somehow been the third wheel in it",
+"have hooked up with someone at a family wedding",
+"own a toy drawer that needs its own lock",
+"have dirty talk so bad their partner laughed mid-sex",
+"have been walked in on by a roommate mid-act",
+"hook up with an ex \"one last time\" at least five times",
+"have had sex in a car in a public parking lot",
+"have a kink they've never told anyone in this room",
+"be so loud in bed the neighbors know their name",
+"have hooked up with a coworker in the office",
+"have porn categories saved that they'd never admit to",
+"sleep with someone just to get over someone else",
+"have had a vacation fling and never learned their last name",
+"have made a sex tape",
+"say the wrong name during sex",
+"have slept with two different people in the same day",
+"have a friends-with-benefits that turned into a full-blown disaster",
+"be a secret dom",
+"be a secret sub who begs for it",
+"have hooked up in a club bathroom",
+"have sexted during a work meeting",
+"have broken a piece of furniture during sex",
+"have hooked up with someone at least 10 years older",
+"have had sex on a beach and regretted the sand for days",
+"sleep with someone on the first date, every first date",
+"lie about their body count",
+"have hooked up with their best friend's sibling",
+"want to try a foursome",
+"have been spanked and asked for more",
+"have used food in bed and regretted how sticky it got",
+"have had sex at their parents' house while their parents were home",
+"have a foot thing",
+"have watched porn with a partner and taken notes",
+"last under two minutes and blame the alcohol",
+"have hooked up in a pool or a hot tub",
+"moan someone's name in their sleep",
+"have a secret hookup with someone in this room",
+"have a mirror facing the bed on purpose",
+"have been handcuffed for fun and lost the key",
+"have done a strip tease and fallen over mid-move",
+"have hooked up with the bartender after closing",
+"have had sex in a tent while other people were sleeping nearby",
+"send a \"come over\" text at 2am every single weekend",
+"have hooked up with someone they met on a plane",
+"have worn a remote-controlled toy out in public",
+"have had a dirty dream about someone in this room",
+"go more than three rounds in one night",
+"be into getting blindfolded",
+"have role-played boss and assistant",
+"have hooked up in an elevator",
+"have sent a voice note moaning",
+"have had sex somewhere they could have been arrested for"
+]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let me=null;
+try{me=localStorage.getItem('mlt-id')}catch(e){}
+if(!me){me='p'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('mlt-id',me)}catch(e){}}
+let players=[],game=null,gotP=false,gotG=false,selMode='secret',selDeck='truth',spun={},drawn=-1;
+const show=id=>['status','join','lobby','play'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+const status=t=>{$('status').innerHTML='<p>'+t+'</p>';show('status')};
+const nameOf=id=>{const p=players.find(p=>p.id===id);return p?p.name:'Someone'};
+const qText=g=>{const d=DECKS[g.deck];return d[g.qs[g.qi%g.qs.length]%d.length]+'?'};
+
+function render(){
+  if(!gotP||!gotG)return;
+  const mine=players.find(p=>p.id===me);
+  if(!mine){show('join');return}
+  if(!game||game.status!=='play'){renderLobby();return}
+  renderPlay();
+}
+function renderLobby(){
+  show('lobby');drawn=-1;
+  $('chips').innerHTML=players.map(p=>`<span class="chip ${p.id===me?'me':''}">${esc(p.name)}${p.id===me?' (you)':''}<button data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
+  document.querySelectorAll('#modeOpts .opt').forEach(b=>b.classList.toggle('on',b.dataset.v===selMode));
+  document.querySelectorAll('#deckOpts .opt').forEach(b=>b.classList.toggle('on',b.dataset.v===selDeck));
+  const need=selMode==='vote'?3:2;
+  $('startBtn').disabled=players.length<need;
+  $('startHint').textContent=players.length<need?`Need at least ${need} players for this mode`:'Anyone can press Start — it starts for everyone.';
+}
+function renderPlay(){
+  show('play');
+  const g=game,nsfw=g.deck==='nsfw';
+  $('pill').className='pill'+(nsfw?' nsfw':'');
+  $('pill').textContent=(g.mode==='secret'?'Secret question':'Group vote')+' · '+(nsfw?'NSFW':'Truth');
+  const cls='card '+(nsfw?'nsfw':'');
+  const anim=drawn!==g.round?' pop':'';drawn=g.round;
+  let h='';
+  if(g.mode==='secret'){
+    const asker=g.asker,askerName=esc(nameOf(asker));
+    if(g.phase==='ask'){
+      if(asker===me){
+        h=`<div class="${cls}${anim}"><small>Only you can see this. Who's most likely to…</small><div class="q">${esc(qText(g))}</div></div>
+        <p class="say">Say a name out loud, then tap them:</p>
+        <div class="pick">${players.filter(p=>p.id!==me).map(p=>`<button data-pick="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;
+      }else{
+        h=`<div class="card dark${anim}"><p class="big2">${askerName}</p><p class="mute">is reading a secret question… wait for them to say a name.</p></div><div style="text-align:center;margin-top:12px"><button class="link" id="nextBtn">Skip their turn</button></div>`;
+      }
+    }else{
+      const done=spun[g.round];
+      const heads=g.coin==='heads';
+      h=`<div class="card dark${anim}"><p class="mute" style="margin:0">${askerName} picked</p><p class="big2">${esc(nameOf(g.target))}</p>
+        <div class="coin ${done?'':'spin'}" id="coin">${done?(heads?'HEADS':'TAILS'):''}</div>`;
+      if(done){
+        h+=heads?`<p style="margin:0;font-weight:800">Heads — the question gets revealed.</p></div>
+          <div class="${cls}" style="margin-top:14px"><small>${askerName} has to read it out loud. Who's most likely to…</small><div class="q">${esc(qText(g))}</div></div>`
+          :`<p style="margin:0;font-weight:800">Tails — the question stays secret.</p><p class="mute" style="margin:4px 0 0">${esc(nameOf(g.target))} will never know why.</p></div>`;
+        h+=`<button class="big next" id="nextBtn">Next turn</button>`;
+      }else{
+        h+=`<p class="mute" style="margin:0">Flipping the coin…</p></div>`;
+        setTimeout(()=>{spun[g.round]=true;render()},1650);
+      }
+    }
+  }else{
+    const voters=players.filter(p=>p.vr===g.round);
+    const all=voters.length>=players.length||g.reveal===g.round;
+    const myVote=(players.find(p=>p.id===me)||{}).vr===g.round?players.find(p=>p.id===me).vote:null;
+    h=`<div class="${cls}${anim}"><small>Who's most likely to…</small><div class="q">${esc(qText(g))}</div></div>`;
+    if(!all){
+      h+=`<p class="say">${myVote?'Vote locked in. You can still change it.':'Tap who you think it is. Votes stay secret.'}</p>
+      <div class="pick">${players.map(p=>`<button data-vote="${esc(p.id)}" class="${myVote===p.id?'on':''}">${esc(p.name)}</button>`).join('')}</div>
+      <p class="say">${voters.length} of ${players.length} voted</p>
+      <div style="text-align:center"><button class="link" id="forceBtn">Someone's AFK — close voting now</button></div>`;
+    }else{
+      const t={};voters.forEach(v=>{if(v.vote)t[v.vote]=(t[v.vote]||0)+1});
+      const rows=Object.entries(t).sort((a,b)=>b[1]-a[1]);
+      const top=rows[0],maj=top&&top[1]>voters.length/2;
+      if(maj){
+        h+=`<div class="card dark" style="margin-top:14px"><p class="mute" style="margin:0">The majority has spoken</p><p class="big2">${esc(nameOf(top[0]))}</p>
+        <div class="bars">${rows.map(([id,n])=>`<div class="bar"><span>${esc(nameOf(id))}</span><div><i style="width:${n/top[1]*100}%"></i></div><b>${n}</b></div>`).join('')}</div></div>`;
+      }else{
+        h+=`<div class="card dark" style="margin-top:14px"><p class="big2">No majority</p><p class="mute">Nobody got more than half the votes, so the result stays hidden. Moving on.</p></div>`;
+      }
+      h+=`<button class="big next" id="nextBtn">Next question</button>`;
+    }
+  }
+  $('stage').innerHTML=h;
+}
+
+async function write(path,data,merge){
+  try{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,data,merge:!!merge})});if(!r.ok)throw new Error(r.status)}
+  catch(e){status('Lost connection to the game. Check you are on the same Wi-Fi as the host, then refresh.')}
+}
+const del=path=>fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,del:true})}).catch(()=>{});
+function nextRound(){
+  const g=game,r=g.round+1;
+  const data={...g,round:r,qi:g.qi+1,phase:'ask',target:null,coin:null};
+  if(g.mode==='secret'){
+    const i=players.findIndex(p=>p.id===g.asker);
+    data.asker=players[(i+1)%players.length].id;
+  }
+  write('game/main',data);
+}
+
+$('joinForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nameIn').value.trim();if(!v)return;
+  try{localStorage.setItem('mlt-name',v)}catch(e){}
+  write('players/'+me,{id:me,name:v,t:Date.now()});});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;del('players/'+b.dataset.id)});
+$('leaveBtn').addEventListener('click',()=>del('players/'+me));
+$('modeOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){selMode=b.dataset.v;renderLobby()}});
+$('deckOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){selDeck=b.dataset.v;renderLobby()}});
+$('startBtn').addEventListener('click',()=>{
+  const start=players[Math.floor(Math.random()*players.length)].id;
+  write('game/main',{status:'play',mode:selMode,deck:selDeck,qs:shuffle(DECKS[selDeck].length),qi:0,round:(game&&game.round||0)+1,phase:'ask',asker:start,target:null,coin:null,reveal:0});
+});
+$('endBtn').addEventListener('click',()=>write('game/main',{status:'lobby'},true));
+$('stage').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pick){write('game/main',{phase:'flip',target:b.dataset.pick,coin:Math.random()<.5?'heads':'tails'},true)}
+  else if(b.dataset.vote){write('players/'+me,{vote:b.dataset.vote,vr:game.round},true)}
+  else if(b.id==='forceBtn'){write('game/main',{reveal:game.round},true)}
+  else if(b.id==='nextBtn'){nextRound()}
+});
+try{const n=localStorage.getItem('mlt-name');if(n)$('nameIn').value=n}catch(e){}
+
+const timer=setTimeout(()=>{if(!gotP)status('Still connecting… make sure you are on the same Wi-Fi as the host.')},10000);
+const es=new EventSource('/events');
+es.onmessage=e=>{
+  const s=JSON.parse(e.data);
+  players=Object.values(s.players||{}).filter(p=>p&&p.id&&p.name).sort((a,b)=>a.t-b.t);
+  game=s.game||null;
+  if(game&&game.mode){selMode=game.mode;selDeck=game.deck}
+  gotP=gotG=true;clearTimeout(timer);render();
+};
+es.onerror=()=>{if(!gotP)status('Can\'t reach the game. Is the host\'s laptop running it, and are you on the same Wi-Fi?')};
+}
+</script>
+</body>
+</html>
