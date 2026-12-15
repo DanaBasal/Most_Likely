@@ -3,383 +3,1120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Most likely to</title>
-<meta name="claude:search" content="A multiplayer party game: friends open the same link on their phones, add their names to a shared lobby and play together. Two ways to play: a secret-question mode where the asker taps a name and a coin flip decides if the question is revealed, and a group vote mode where the question is revealed only on a majority. Two decks: juicy truth questions and an adults-only NSFW deck. Dark neon-red party look, like Paranoia or Most Likely To.">
+<title>Game night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#14060c;--card:#22101a;--ink:#fff3f6;--mute:#c9a3b3;--hot:#ff2d6f;--gold:#ffc83d;--line:#3e1a2b;--chip:#3a1526}
+:root{color-scheme:dark;--bg:#14060c;--card:#22101a;--ink:#fff3f6;--mute:#c9a3b3;--hot:#ff2d6f;--gold:#ffc83d;--line:#3e1a2b;--chip:#3a1526;--red:#e5383b;--green:#2bb673}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% -10%,#4a0d25 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.q{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
-button,input{font:inherit;color:inherit}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% -10%,#4a0d25 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.q,.big2,.tmr{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;background:var(--chip);font-weight:600;padding:0 16px}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 56px}
 .hide{display:none!important}
-.mute{color:var(--mute)}
+.mute{color:var(--mute)}.sm{font-size:14px;margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div class="wrap">
-
-<style>
-header{text-align:center;margin-bottom:20px}
-header h1{font-size:clamp(36px,9vw,54px);color:var(--hot);text-shadow:0 0 28px #ff2d6f88}
-header p{margin:6px 0 0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
+header{text-align:center;margin-bottom:18px}
+header h1{font-size:clamp(34px,9vw,52px);color:var(--hot);text-shadow:0 0 28px #ff2d6f88}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.panel h2{font-size:26px}
+.how{color:var(--mute);margin:8px 0 4px}
 .big{width:100%;min-height:56px;font-size:18px;border-radius:16px;background:var(--hot);color:#fff;font-weight:800}
-.status{text-align:center;padding:30px 20px}
-</style>
-<header><h1>Most likely to</h1><p class="mute" id="sub">Everyone opens this link on their own phone.</p></header>
-<section id="status" class="panel status"><p>Connecting to the game room…</p></section>
-
-<style>
-.add{display:flex;gap:8px}
-.add input{flex:1;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#14060c}
-.add button{background:var(--hot);color:#fff;font-weight:800}
-</style>
-<section id="join" class="panel hide">
-  <h2 style="font-size:24px;margin-bottom:12px">What's your name?</h2>
-  <form class="add" id="joinForm">
-    <input id="nameIn" placeholder="Your name" maxlength="20" autocomplete="off" aria-label="Your name">
-    <button type="submit">Join</button>
-  </form>
-</section>
-
-<style>
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.big.gold{background:var(--gold);color:#2a0a14}
+.c{text-align:center}
+.link{background:none;color:var(--mute);text-decoration:underline;padding:0 6px;min-height:36px}
+.link.on{color:var(--gold)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lbl{font-weight:800;margin:16px 0 8px}
+.add,.frm{display:flex;gap:8px}
+.frm{flex-direction:column;margin-top:14px}
+.frm label{font-weight:800;font-size:14px;margin-top:4px}
+input:not([type=range]),textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#14060c;resize:vertical}
+.add input{flex:1}.add button{background:var(--hot);color:#fff;font-weight:800}
+.err{color:var(--gold);margin:0;font-weight:600;min-height:1em}
+input[type=range]{width:100%;accent-color:var(--hot);height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .chip{background:var(--chip);border-radius:999px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:6px;font-weight:600}
 .chip.me{background:var(--ink);color:#2a0a14}
 .chip button{min-height:30px;width:30px;padding:0;border-radius:50%;background:#0003;line-height:1}
-.lbl{font-weight:800;margin:18px 0 8px}
-.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.opt{text-align:left;padding:14px;border-radius:16px;border:2px solid transparent;display:block;width:100%}
-.opt b{display:block;font-size:17px}
-.opt span{font-size:14px;font-weight:400;color:var(--mute)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.menu button{text-align:left;padding:16px;border-radius:18px;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);min-height:120px}
+.menu button b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:19px;line-height:1.1;color:var(--gold)}
+.menu button:nth-child(3n+2) b{color:var(--hot)}.menu button:nth-child(3n) b{color:var(--ink)}
+.menu span{font-size:14px;color:var(--mute);font-weight:400}
+.menu em{font-size:12px;font-style:normal;color:var(--mute);margin-top:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.opt{text-align:left;padding:12px;border-radius:14px;border:2px solid transparent;display:block;width:100%}
+.opt b{display:block}.opt span{font-size:13px;font-weight:400;color:var(--mute)}
 .opt.on{border-color:var(--gold);background:#4a1a30}
-.opt.on.n{border-color:var(--hot)}
-.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.link{background:none;color:var(--mute);text-decoration:underline;padding:0 4px}
-</style>
-<section id="lobby" class="hide">
-  <div class="panel">
-    <div class="row2"><h2 style="font-size:24px">Who's playing</h2><button class="link" id="leaveBtn">Leave</button></div>
-    <div class="chips" id="chips"></div>
-    <p class="mute" style="font-size:14px;margin:8px 0 0">Waiting for friends? Send them this page's link.</p>
-  </div>
-  <div class="panel">
-    <p class="lbl" style="margin-top:0">How are we playing?</p>
-    <div class="opts" id="modeOpts">
-      <button class="opt" data-v="secret"><b>Secret question</b><span>Only the asker sees it. They name someone, then a coin flip decides if it gets revealed.</span></button>
-      <button class="opt" data-v="vote"><b>Group vote</b><span>Everyone sees it and votes. A majority reveals who got picked.</span></button>
-    </div>
-    <p class="lbl">Which deck?</p>
-    <div class="opts" id="deckOpts">
-      <button class="opt" data-v="truth"><b>Let's get down to the truth</b><span>Weirdly specific, slightly evil.</span></button>
-      <button class="opt n" data-v="nsfw"><b>NSFW</b><span>Filthy. 18+ only.</span></button>
-    </div>
-  </div>
-  <button class="big" id="startBtn">Start</button>
-  <p class="mute" id="startHint" style="text-align:center;font-size:14px"></p>
-</section>
-
-<style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
 .pill{font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--gold);color:#2a0a14}
-.pill.nsfw{background:var(--hot);color:#fff}
-.card{border-radius:26px;padding:28px 22px;min-height:240px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 20px 60px #0008;background:var(--gold);color:#2a0a14}
-.card.nsfw{background:var(--hot);color:#fff}
-.card.dark{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:center;align-items:center}
+.card{border-radius:24px;padding:26px 22px;min-height:200px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 20px 60px #0008}
+.card.gold{background:var(--gold);color:#2a0a14}.card.hot{background:var(--hot);color:#fff}
+.card.dark{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:center;align-items:center;min-height:0}
+.card.dark p{margin:4px 0}
 .card small{font-weight:800;font-size:15px;opacity:.8}
-.q{font-size:clamp(25px,6.2vw,36px);margin-top:10px}
+.card em{font-style:normal;opacity:.6;font-size:.7em}
+.q{font-size:clamp(24px,6vw,34px);margin-top:10px;overflow-wrap:anywhere}
+.big2{font-size:clamp(26px,7vw,40px);overflow-wrap:anywhere}
+.gap{margin-top:14px}
 .pop{animation:pop .35s ease}
 @keyframes pop{from{transform:scale(.94) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
-.say{margin:18px 0 8px;color:var(--mute);font-size:15px;text-align:center}
+.say{margin:16px 0 8px;color:var(--mute);font-size:15px;text-align:center}
 .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pick button{border-radius:999px}
-.pick button.on{background:var(--ink);color:#2a0a14}
-.coin{width:120px;height:120px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;font-family:"Bowlby One",sans-serif;font-size:20px;background:radial-gradient(circle at 35% 30%,#ffe79a,#ffc83d 55%,#c48a00);color:#5a3a00;box-shadow:0 8px 30px #ffc83d55}
+button.on{background:var(--ink)!important;color:#2a0a14!important}
+.col{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.col button{text-align:left;padding:12px 16px;min-height:52px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column}
+.res span{font-size:14px;color:var(--mute)}
+.res.truth{border-color:var(--green);background:#0f2a1c}.res.lie{border-color:var(--hot);background:#3a0d1d}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.two button{min-height:64px;font-size:18px;font-weight:800;padding:8px 12px}
+.got{background:var(--green);color:#fff}.skip{background:var(--chip)}
+.red{background:var(--red);color:#fff}.green{background:var(--green);color:#fff}
+.vs button{min-height:96px;line-height:1.25}
+.next{margin-top:18px}
+.tmr{text-align:center;font-size:56px;color:var(--gold);margin-bottom:8px}
+.coin{width:116px;height:116px;border-radius:50%;margin:10px auto;display:grid;place-items:center;font-family:"Bowlby One",sans-serif;font-size:19px;background:radial-gradient(circle at 35% 30%,#ffe79a,#ffc83d 55%,#c48a00);color:#5a3a00;box-shadow:0 8px 30px #ffc83d55}
 .coin.spin{animation:spin 1.6s cubic-bezier(.3,.6,.4,1)}
-@keyframes spin{from{transform:rotateY(0) translateY(0)}50%{transform:rotateY(900deg) translateY(-40px)}to{transform:rotateY(1800deg) translateY(0)}}
-.big2{font-family:"Bowlby One",sans-serif;font-size:clamp(28px,7vw,42px);line-height:1.05;margin:4px 0}
-.bars{margin-top:16px;width:100%}
-.bar{display:grid;grid-template-columns:7em 1fr 2em;gap:10px;align-items:center;margin:6px 0;font-size:15px;text-align:left}
+@keyframes spin{from{transform:rotateY(0)}50%{transform:rotateY(900deg) translateY(-40px)}to{transform:rotateY(1800deg)}}
+.board{margin-top:18px;width:100%}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 2.2em;gap:10px;align-items:center;margin:6px 0;font-size:15px;text-align:left}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar div{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--hot)}
 .bar b{text-align:right}
-.next{margin-top:18px}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.team{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.team.on{border-color:var(--gold)}.team span{font-size:14px;color:var(--mute)}
+.split{width:100%;text-align:left;margin:6px 0}
+.sl{display:flex;justify-content:space-between;gap:8px}
+.sb{height:14px;border-radius:7px;background:var(--chip);overflow:hidden;margin:4px 0}
+.sb i{display:block;height:100%;background:var(--gold)}
+.split p{font-size:14px;margin:2px 0 8px}
+.spec{margin:18px 0 6px}
+.track{position:relative;height:46px;border-radius:23px;background:linear-gradient(90deg,#3a7bd5,#8e5fd6,#ff2d6f)}
+.zone{position:absolute;top:0;bottom:0;background:#ffffff40;border-left:2px solid #fff;border-right:2px solid #fff}
+.tgt{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--gold);border-radius:2px}
+.mk{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #14060c}
+.mk span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;background:#14060ccc;padding:0 4px;border-radius:4px}
+.ends{display:flex;justify-content:space-between;margin-top:22px;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:#2a0a14;padding:10px 16px;border-radius:12px;font-weight:600;transition:transform .3s;max-width:90vw}
+#toast.on{transform:translate(-50%,0)}
 </style>
-<section id="play" class="hide">
-  <div class="top"><button id="endBtn">End game</button><span class="pill" id="pill"></span></div>
-  <div id="stage"></div>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Game night</h1><p class="mute" style="margin:4px 0 0">Everyone opens this link on their own phone.</p></header>
+<section id="status" class="panel" style="text-align:center"><p>Connecting… (if the server was asleep, this can take up to a minute)</p></section>
+<section id="join" class="panel hide">
+  <h2 style="margin-bottom:12px">What's your name?</h2>
+  <form class="add" id="joinForm"><input id="nameIn" placeholder="Your name" maxlength="20" autocomplete="off" aria-label="Your name"><button type="submit">Join</button></form>
 </section>
-
+<main id="stage" class="hide"></main>
 </div>
+<div id="toast" role="status"></div>
 <script>
-{
+/* ===== QUESTION DECKS — edit these to add your own ===== */
 const DECKS={
 truth:[
-"have a secret finsta dedicated entirely to judging everyone in this room",
-"screenshot this group chat and send it to someone else to complain about us",
-"still check their ex's Spotify to see what they're listening to",
-"have a completely fake personality they only use on first dates",
-"keep receipts of every argument to bring up three years later",
-"go through someone's phone while they're in the shower",
-"call in sick and then post a story from a party that same night",
-"keep a shoebox of stuff from an ex hidden in their closet",
-"accidentally like a 2017 photo while deep-stalking someone",
-"ghost someone and then end up seated at the same table at a wedding",
-"get a tattoo of someone's name after dating for three weeks",
-"be the real reason a friend group split up",
-"say \"I'm 5 minutes away\" while still in the shower",
-"have a secret second Spotify account so nobody sees their real music taste",
-"start beef with a stranger in the comments and keep it going for days",
-"pretend not to speak English to escape a conversation",
-"steal someone's lunch from the office fridge and blame someone else",
-"\"forget\" their wallet on purpose every single time",
-"have a burner account just to watch one specific person's stories",
-"send a 7-minute voice note about absolutely nothing",
-"have practiced their Oscar acceptance speech in the mirror",
-"know everyone's business but never share a single thing about their own",
-"talk trash about someone and then be a bridesmaid at their wedding",
-"fall in love with a stranger at an airport and never see them again",
-"date two people in the same friend group without either of them knowing",
-"invent a fake partner to get out of a situationship",
-"Google themselves at least once a week",
-"win every argument in the shower and lose every one in real life",
-"be secretly way richer than they let on",
-"end a relationship because of how the other person chews",
-"text \"u up?\" to someone they swore they were completely over",
-"accidentally join a cult because the people were really nice",
-"have a search history that would put them on a government watchlist",
-"still not be over someone they dated for two weeks years ago",
-"read every message in the group chat and never, ever reply",
-"move to another country just to avoid one person",
-"tell a lie so big they now have to live it forever",
-"date someone purely because their name sounded hot",
-"hide snacks from their roommate inside a shoe",
-"fake an accent for an entire vacation",
-"schedule a breakup text and then go to sleep",
-"be in a secret group chat about the rest of us",
-"hook up with a friend's ex and act shocked when it comes out",
-"be emotionally devastated for a week over a fictional character",
-"bring a PowerPoint presentation to an argument with their partner",
-"have a crush on a friend's dad and never say a word about it",
-"keep a ranked list of everyone they've ever kissed in their Notes app",
-"fake a phone call to escape someone and get caught when their phone actually rings",
-"cry at a commercial and deny it with their whole chest",
-"get removed from the family WhatsApp group",
-"have a backup person they text whenever they're bored",
-"lie about reading a book just to win an argument",
-"know roughly how much money everyone in this room makes",
-"get emotionally attached to their Uber driver after one ride",
-"pretend to know every word of a song at a concert and get them all wrong",
-"ask a waiter to move tables three times in one meal",
-"have a 12-step skincare routine but never drink water",
-"have a full therapy session with their pet at least once a week",
-"start a rumor and then forget they were the one who started it",
-"still owe someone in this room money and hope they forgot"
+ "have a secret finsta dedicated entirely to judging everyone in this room",
+ "screenshot this group chat and send it to someone else to complain about us",
+ "still check their ex's Spotify to see what they're listening to",
+ "have a completely fake personality they only use on first dates",
+ "keep receipts of every argument to bring up three years later",
+ "go through someone's phone while they're in the shower",
+ "call in sick and then post a story from a party that same night",
+ "keep a shoebox of stuff from an ex hidden in their closet",
+ "accidentally like a 2017 photo while deep-stalking someone",
+ "ghost someone and then end up seated at the same table at a wedding",
+ "get a tattoo of someone's name after dating for three weeks",
+ "be the real reason a friend group split up",
+ "say \"I'm 5 minutes away\" while still in the shower",
+ "have a secret second Spotify account so nobody sees their real music taste",
+ "start beef with a stranger in the comments and keep it going for days",
+ "pretend not to speak English to escape a conversation",
+ "steal someone's lunch from the office fridge and blame someone else",
+ "\"forget\" their wallet on purpose every single time",
+ "have a burner account just to watch one specific person's stories",
+ "send a 7-minute voice note about absolutely nothing",
+ "have practiced their Oscar acceptance speech in the mirror",
+ "know everyone's business but never share a single thing about their own",
+ "talk trash about someone and then be a bridesmaid at their wedding",
+ "fall in love with a stranger at an airport and never see them again",
+ "date two people in the same friend group without either of them knowing",
+ "invent a fake partner to get out of a situationship",
+ "Google themselves at least once a week",
+ "win every argument in the shower and lose every one in real life",
+ "be secretly way richer than they let on",
+ "end a relationship because of how the other person chews",
+ "text \"u up?\" to someone they swore they were completely over",
+ "accidentally join a cult because the people were really nice",
+ "have a search history that would put them on a government watchlist",
+ "still not be over someone they dated for two weeks years ago",
+ "read every message in the group chat and never, ever reply",
+ "move to another country just to avoid one person",
+ "tell a lie so big they now have to live it forever",
+ "date someone purely because their name sounded hot",
+ "hide snacks from their roommate inside a shoe",
+ "fake an accent for an entire vacation",
+ "schedule a breakup text and then go to sleep",
+ "be in a secret group chat about the rest of us",
+ "hook up with a friend's ex and act shocked when it comes out",
+ "be emotionally devastated for a week over a fictional character",
+ "bring a PowerPoint presentation to an argument with their partner",
+ "have a crush on a friend's dad and never say a word about it",
+ "keep a ranked list of everyone they've ever kissed in their Notes app",
+ "fake a phone call to escape someone and get caught when their phone actually rings",
+ "cry at a commercial and deny it with their whole chest",
+ "get removed from the family WhatsApp group",
+ "have a backup person they text whenever they're bored",
+ "lie about reading a book just to win an argument",
+ "know roughly how much money everyone in this room makes",
+ "get emotionally attached to their Uber driver after one ride",
+ "pretend to know every word of a song at a concert and get them all wrong",
+ "ask a waiter to move tables three times in one meal",
+ "have a 12-step skincare routine but never drink water",
+ "have a full therapy session with their pet at least once a week",
+ "start a rumor and then forget they were the one who started it",
+ "still owe someone in this room money and hope they forgot",
+ "have a secret Pinterest board planning a wedding to someone they're not even dating",
+ "get banned from a restaurant for life",
+ "cry in a club bathroom over someone who wasn't even at the club",
+ "lie on their CV and get caught in the interview",
+ "stalk a date's ex's ex",
+ "reply three weeks late with \"haha sorry just saw this\"",
+ "pretend to be their own assistant in an email",
+ "stay friends with every ex just to keep tabs on them",
+ "accidentally send a screenshot of a conversation to the person in the conversation",
+ "buy an expensive outfit, wear it once with the tags tucked in, and return it",
+ "have a fake job title on LinkedIn",
+ "get into a physical fight with a sibling over the TV remote as an adult",
+ "cheat at Monopoly and call it strategy",
+ "talk to themselves in a full accent when they're home alone",
+ "have a playlist named after someone they never actually spoke to",
+ "rehearse a casual \"oh hey\" for twenty minutes before running into someone",
+ "leave a party without saying bye and text \"home safe\" from the Uber",
+ "take 200 selfies to post one \"candid\"",
+ "have an emergency outfit specifically for running into their ex",
+ "pretend their phone died to avoid a conversation",
+ "be on a first-name basis with their barista, pharmacist and delivery driver",
+ "cry their way out of a parking ticket",
+ "start a podcast that lasts exactly two episodes",
+ "make a pros and cons list about someone they're dating",
+ "have a full meltdown over IKEA instructions",
+ "be the main character in someone else's therapy session",
+ "become a millionaire from a completely random side hustle",
+ "go viral for a video they never wanted posted",
+ "secretly love drama they claim to hate",
+ "have 4,000 unread notifications and feel absolutely nothing",
+ "spend more on their pet's birthday than their own",
+ "get engaged after dating for less than three months",
+ "name their plants after their exes",
+ "run a secret account that reviews restaurants brutally",
+ "call their mum mid-argument to back them up",
+ "accidentally text the person they were talking about",
+ "use a family emergency as an excuse even though the family is fine",
+ "have their own Wikipedia page one day",
+ "get caught using AI to write a love letter",
+ "date someone's sibling just to stay closer to the friend group",
+ "have a crush on their therapist",
+ "go viral for a savage one-star review",
+ "trip in public and pretend it was a dance move",
+ "have a hidden collection of something deeply weird",
+ "eat food off the floor at a party and act like nobody saw",
+ "have a full conversation with an AI about their love life",
+ "secretly rank their friends",
+ "pretend to be busy all weekend while doing literally nothing",
+ "slide into a celebrity's DMs and get left on seen",
+ "rewatch the same series ten times instead of starting a new one",
+ "get lost in their own city with Google Maps open",
+ "secretly enjoy being the third wheel",
+ "flip the board after losing a board game",
+ "apologise to furniture after bumping into it",
+ "have a secret skill nobody in this room knows about",
+ "fall asleep on a date",
+ "become the villain of the group chat for one week every year",
+ "still have their mum do their laundry",
+ "cut their own hair at 2am during a crisis",
+ "sneak into a wedding they weren't invited to",
+ "steal a glass from every bar they go to",
+ "send \"we need to talk\" and then go silent for hours",
+ "get a tarot reading before every big decision",
+ "marry someone they met in an online game",
+ "have a crush on a cartoon character",
+ "forget a friend's birthday and claim the present is \"in the post\"",
+ "regift a present back to the person who gave it",
+ "have a secret second phone",
+ "be addicted to buying random stuff from TikTok Shop",
+ "spend an hour choosing what to watch and then watch nothing",
+ "be the reason the group got kicked out of somewhere",
+ "lie about their age on a dating app",
+ "have a stash of hotel toiletries going back years",
+ "get into a full argument with a self-checkout machine",
+ "read everyone's texts over their shoulder",
+ "believe in ghosts but still go into the haunted house first",
+ "have a villain era that lasted three years",
+ "go through an emo phase as a full adult",
+ "secretly follow their ex's new partner",
+ "invent a fake allergy to get out of eating something",
+ "call someone the wrong name for a year and never correct it",
+ "still not know how to boil an egg",
+ "get catfished and keep talking to them anyway",
+ "have a crush on a friend's partner",
+ "call in sick and get spotted at the cinema",
+ "fight a goose and lose",
+ "be the funniest person here but only over text",
+ "watch someone's stories for years without ever replying",
+ "lie about where they're from to sound more interesting",
+ "accidentally become an influencer",
+ "have the most embarrassing first kiss story in this room",
+ "sleep in an ex's hoodie years after the breakup",
+ "get married in Vegas on a whim",
+ "tell a joke to the person who originally told it",
+ "date someone purely to make an ex jealous",
+ "hold a funeral for a houseplant",
+ "walk into a glass door in front of their crush",
+ "have an entire secret life we know nothing about",
+ "get recognised from a dating app at a family event",
+ "wear the same outfit three days in a row and hope nobody notices",
+ "say \"we should hang out more\" and mean none of it",
+ "secretly love reality TV while acting above it",
+ "have a celebrity they'd leave anyone in this room for",
+ "have a group chat with just themselves for notes",
+ "stay on hold with customer service for two hours out of pure spite",
+ "buy a gym membership and go exactly once",
+ "start a fight online and then delete their account",
+ "take all the credit for a group project",
+ "tell the same story at every party, word for word",
+ "have a backup career plan as a cult leader",
+ "be the first to find out everyone's gossip",
+ "lose their phone while they're holding it",
+ "take astrology arguments personally",
+ "become a conspiracy theorist after one YouTube rabbit hole",
+ "have a completely different alter ego when drunk",
+ "keep every birthday card they've ever received",
+ "become a reality TV villain",
+ "fall for an obviously fake scam email",
+ "spend their rent money on concert tickets",
+ "have a mortal enemy at work over a stolen stapler",
+ "survive a zombie apocalypse by doing absolutely nothing",
+ "keep a diary about everyone in this room",
+ "order for the whole table without asking",
+ "fake-laugh at their boss's joke so hard they start coughing",
+ "bring their own snacks into a restaurant",
+ "get kicked out of a museum for touching the art",
+ "stay in a relationship six months too long to avoid the conversation",
+ "leave someone on delivered for a year, then reply like nothing happened",
+ "screenshot a dating profile to the group chat for a vote",
+ "get rejected and reply with a 600-word essay",
+ "make a fake email account to win a giveaway twice",
+ "get mistaken for a celebrity and just go along with it",
+ "bring up something you said in 2019 in a current argument",
+ "have a full skincare routine for their beard or eyebrows but no toothbrush routine",
+ "be secretly loaded and still never pay for the first round",
+ "pretend to understand wine at a fancy dinner",
+ "date someone just because they had a car",
+ "walk out of a haircut and cry in the car",
+ "send a voice note meant for someone else to their boss",
+ "get stuck in a lift and livestream it",
+ "have a code name for their crush in the group chat",
+ "befriend their partner's ex just to investigate",
+ "turn a holiday fling into a full relationship across three time zones",
+ "own a ring light but no frying pan",
+ "have a fake \"I'm not okay\" story ready to get sympathy",
+ "get dumped and immediately start a business"
 ],
 nsfw:[
-"have had sex in a fitting room",
-"have a folder of nudes organized by year",
-"have faked an orgasm so well it deserved an award",
-"have hooked up with someone and only learned their name the next morning",
-"have a secret OnlyFans subscription they'd die if we found",
-"be into being tied up",
-"have joined the mile-high club",
-"have sent a nude to the wrong person",
-"have had a threesome and somehow been the third wheel in it",
-"have hooked up with someone at a family wedding",
-"own a toy drawer that needs its own lock",
-"have dirty talk so bad their partner laughed mid-sex",
-"have been walked in on by a roommate mid-act",
-"hook up with an ex \"one last time\" at least five times",
-"have had sex in a car in a public parking lot",
-"have a kink they've never told anyone in this room",
-"be so loud in bed the neighbors know their name",
-"have hooked up with a coworker in the office",
-"have porn categories saved that they'd never admit to",
-"sleep with someone just to get over someone else",
-"have had a vacation fling and never learned their last name",
-"have made a sex tape",
-"say the wrong name during sex",
-"have slept with two different people in the same day",
-"have a friends-with-benefits that turned into a full-blown disaster",
-"be a secret dom",
-"be a secret sub who begs for it",
-"have hooked up in a club bathroom",
-"have sexted during a work meeting",
-"have broken a piece of furniture during sex",
-"have hooked up with someone at least 10 years older",
-"have had sex on a beach and regretted the sand for days",
-"sleep with someone on the first date, every first date",
-"lie about their body count",
-"have hooked up with their best friend's sibling",
-"want to try a foursome",
-"have been spanked and asked for more",
-"have used food in bed and regretted how sticky it got",
-"have had sex at their parents' house while their parents were home",
-"have a foot thing",
-"have watched porn with a partner and taken notes",
-"last under two minutes and blame the alcohol",
-"have hooked up in a pool or a hot tub",
-"moan someone's name in their sleep",
-"have a secret hookup with someone in this room",
-"have a mirror facing the bed on purpose",
-"have been handcuffed for fun and lost the key",
-"have done a strip tease and fallen over mid-move",
-"have hooked up with the bartender after closing",
-"have had sex in a tent while other people were sleeping nearby",
-"send a \"come over\" text at 2am every single weekend",
-"have hooked up with someone they met on a plane",
-"have worn a remote-controlled toy out in public",
-"have had a dirty dream about someone in this room",
-"go more than three rounds in one night",
-"be into getting blindfolded",
-"have role-played boss and assistant",
-"have hooked up in an elevator",
-"have sent a voice note moaning",
-"have had sex somewhere they could have been arrested for"
+ "have had sex in a fitting room",
+ "have a folder of nudes organized by year",
+ "have faked an orgasm so well it deserved an award",
+ "have hooked up with someone and only learned their name the next morning",
+ "have a secret OnlyFans subscription they'd die if we found",
+ "be into being tied up",
+ "have joined the mile-high club",
+ "have sent a nude to the wrong person",
+ "have had a threesome and somehow been the third wheel in it",
+ "have hooked up with someone at a family wedding",
+ "own a toy drawer that needs its own lock",
+ "have dirty talk so bad their partner laughed mid-sex",
+ "have been walked in on by a roommate mid-act",
+ "hook up with an ex \"one last time\" at least five times",
+ "have had sex in a car in a public parking lot",
+ "have a kink they've never told anyone in this room",
+ "be so loud in bed the neighbors know their name",
+ "have hooked up with a coworker in the office",
+ "have porn categories saved that they'd never admit to",
+ "sleep with someone just to get over someone else",
+ "have had a vacation fling and never learned their last name",
+ "have made a sex tape",
+ "say the wrong name during sex",
+ "have slept with two different people in the same day",
+ "have a friends-with-benefits that turned into a full-blown disaster",
+ "be a secret dom",
+ "be a secret sub who begs for it",
+ "have hooked up in a club bathroom",
+ "have sexted during a work meeting",
+ "have broken a piece of furniture during sex",
+ "have hooked up with someone at least 10 years older",
+ "have had sex on a beach and regretted the sand for days",
+ "sleep with someone on the first date, every first date",
+ "lie about their body count",
+ "have hooked up with their best friend's sibling",
+ "want to try a foursome",
+ "have been spanked and asked for more",
+ "have used food in bed and regretted how sticky it got",
+ "have had sex at their parents' house while their parents were home",
+ "have a foot thing",
+ "have watched porn with a partner and taken notes",
+ "last under two minutes and blame the alcohol",
+ "have hooked up in a pool or a hot tub",
+ "moan someone's name in their sleep",
+ "have a secret hookup with someone in this room",
+ "have a mirror facing the bed on purpose",
+ "have been handcuffed for fun and lost the key",
+ "have done a strip tease and fallen over mid-move",
+ "have hooked up with the bartender after closing",
+ "have had sex in a tent while other people were sleeping nearby",
+ "send a \"come over\" text at 2am every single weekend",
+ "have hooked up with someone they met on a plane",
+ "have worn a remote-controlled toy out in public",
+ "have had a dirty dream about someone in this room",
+ "go more than three rounds in one night",
+ "be into getting blindfolded",
+ "have role-played boss and assistant",
+ "have hooked up in an elevator",
+ "have sent a voice note moaning",
+ "have had sex somewhere they could have been arrested for",
+ "have had sex in a library",
+ "have a dedicated sex playlist",
+ "have sent a nude with their face in it",
+ "have hooked up with someone they met at the gym",
+ "have hooked up with someone they met in a queue",
+ "have had sex while a roommate was in the next room",
+ "have been on a dating app while in a relationship",
+ "have kissed two people in one night",
+ "have made out with a stranger at a festival",
+ "have had sex in a sauna",
+ "have done it in a cinema",
+ "have done it on a balcony",
+ "have done it in a stairwell",
+ "have hooked up at a house party in the host's bed",
+ "have hooked up with a friend's roommate",
+ "have slept with someone they swore they'd never sleep with",
+ "have slept with their manager",
+ "have had a sex dream about a celebrity they'd never admit to",
+ "have hooked up with a celebrity lookalike",
+ "have done role-play in full costume",
+ "have used whipped cream in bed",
+ "have a drawer of lingerie nobody's seen yet",
+ "have hooked up at midnight on New Year's Eve and never seen them again",
+ "have done a body shot off someone",
+ "have had a sugar daddy or sugar mummy",
+ "have had phone sex",
+ "have had sex on a video call",
+ "have given a fake name to a hookup",
+ "have matched with an old hookup on an app weeks later",
+ "have done it in their childhood bedroom",
+ "have gotten carpet burn",
+ "have pulled a muscle during sex",
+ "have had sex so long the neighbours complained",
+ "have fallen off the bed mid-sex",
+ "have been caught by a security guard",
+ "have kept their socks on the whole time",
+ "own a sex swing",
+ "have tried tantric sex",
+ "have had a friends-with-benefits with an ex",
+ "have hooked up at a work Christmas party",
+ "have hooked up with a wedding guest at the reception",
+ "have flirted their way out of a fine",
+ "have a dirty nickname for their own body part",
+ "have sexted the wrong person",
+ "have sent a spicy voice note",
+ "have hooked up with someone they met at an airport",
+ "have had sex on a train",
+ "have had sex in a hostel dorm",
+ "have kissed someone of the same sex at a party",
+ "have acted on a crush on a friend's partner",
+ "have done a striptease for money",
+ "have bought a lap dance for a friend",
+ "have bought the scariest thing in a sex shop",
+ "have been to a sex party",
+ "have watched someone else have sex",
+ "have liked being watched",
+ "have had sex outdoors in winter",
+ "have been to a nudist beach",
+ "have skinny-dipped with strangers",
+ "have hooked up with someone they met on Reddit",
+ "have had a one-night stand that turned into a two-week thing",
+ "have slept with someone because they had a nice apartment",
+ "have slept with someone for a free dinner",
+ "have rated their hookups out of ten",
+ "have a spreadsheet of their hookups",
+ "have had sex while someone was knocking on the door",
+ "have answered the phone mid-sex",
+ "have had sex during a football match on TV",
+ "have done it in the kitchen while the food was burning",
+ "have done it in a beach changing room",
+ "have had sex in a hotel pool at night",
+ "be into edging",
+ "have used ice cubes in bed",
+ "have worn their partner's clothes during sex",
+ "own a Halloween costume that was really for the bedroom",
+ "have tried a position from a magazine and got stuck",
+ "have had sex in every room of their house",
+ "have done it on a washing machine on spin cycle",
+ "have done it on a boat",
+ "have had sex on a rooftop",
+ "be the one who initiates every single time",
+ "have a safe word ready, just in case",
+ "have sexted their crush during a lecture",
+ "have hooked up with someone they met on a night bus",
+ "have hooked up with a friend's older sibling",
+ "have kissed someone in this room",
+ "have imagined someone in this room naked",
+ "have walked in on their roommate and stayed a second too long",
+ "have gone commando to a fancy event",
+ "have sent a nude from a work bathroom",
+ "have a secret account just for spicy pics",
+ "have slept with an ex's friend",
+ "have slept with someone just to say they did",
+ "have a list of people they want to hook up with",
+ "have a hall pass list ready to go",
+ "have hooked up with someone without speaking the same language",
+ "have moaned so loud someone called to check on them",
+ "have had sex in their parents' bed",
+ "have hidden a toy in a sock",
+ "have had a toy pulled out at airport security",
+ "have had a vibrator go off in their bag in public",
+ "have been caught sexting by someone reading over their shoulder",
+ "have flirted with a friend's parent",
+ "have done it on a trampoline",
+ "have hooked up in a photo booth",
+ "have fogged up every window of a parked car",
+ "have hooked up in the coat room at a party",
+ "have had sex while someone was on speakerphone",
+ "have flashed someone on purpose",
+ "have gone home with a waiter after flirting for free drinks",
+ "have taken someone home from karaoke night",
+ "have been dumped mid-hookup",
+ "have hooked up with someone who turned out to be a friend's ex",
+ "have used a mirror to watch themselves",
+ "have had a hickey somewhere they couldn't explain",
+ "have covered a hickey with makeup for work",
+ "have had a dirty dream about a lecturer",
+ "have pretended to know what they were doing in bed",
+ "have googled a sex move mid-hookup",
+ "have asked for a rating afterwards",
+ "have had a sad song come on the sex playlist mid-act",
+ "have a uniform fantasy",
+ "have a secret exhibitionist side",
+ "have sent a thirst trap to an ex at 2am",
+ "have hooked up with someone from a dating app within an hour of matching",
+ "have had a sex dream about their boss",
+ "have done it in a dressing room at a concert venue",
+ "have had sex in a car wash",
+ "have been tied up and left waiting on purpose",
+ "have used a blindfold and a feather",
+ "have had sex on a kitchen counter at a party",
+ "have had a hookup that ended in a hospital visit",
+ "have slept with someone because of their accent",
+ "have had sex in a lift",
+ "have bought matching underwear for a hookup",
+ "have broken a bed frame",
+ "have moaned the wrong name in their sleep next to a partner",
+ "have sent a nude to a group chat by accident",
+ "have hooked up with a DJ after the set",
+ "have had sex on a first date and a second date on the same night",
+ "have had sex in a tent at a festival",
+ "have done something in bed they had to google afterwards"
 ]};
+const HEADSUP=["Inception","The Matrix","Titanic","Shrek","Mean Girls","Breaking Bad","Squid Game","Barbie","Oppenheimer","The Godfather","Jurassic Park","Grey's Anatomy","Stranger Things","The Office","Euphoria","Friends","Pulp Fiction","The Lion King","Harry Potter","Fight Club","Interstellar","Gossip Girl","The Hunger Games","Top Gun","Mamma Mia","Home Alone","The Wolf of Wall Street","Black Swan","Parasite","Twilight","Beyoncé","Elon Musk","Taylor Swift","Gordon Ramsay","Shakira","Cristiano Ronaldo","Kim Kardashian","Albert Einstein","Cleopatra","Napoleon","Shakespeare","Lady Gaga","Freddie Mercury","Mr Bean","Oprah","Marie Curie","Usain Bolt","The Rock","Rihanna","Michael Jackson","Frida Kahlo","Charlie Chaplin","Parallel parking","Proposing on one knee","Getting a tattoo","Assembling IKEA furniture","Bungee jumping","Doing a TikTok dance","Waking up hungover","Stepping on Lego","A mime stuck in a box","Getting pulled over by the police","Speed dating","Defusing a bomb","Swatting a mosquito","Surfing","Milking a cow","Riding a mechanical bull","Hailing a taxi in the rain","Getting stung by a bee","Taking a mirror selfie","Hot yoga","Opening a stuck jar","Walking a dog that refuses to move","Ballet","Riding a rollercoaster","Fencing","Playing the bagpipes","Ice skating for the first time","Doing stand-up comedy","Blowing up a balloon","Bermuda Triangle","Stonehenge","Black hole","Déjà vu","Gravity","Inflation","Midlife crisis","Jet lag","Brain freeze","Situationship","Imposter syndrome","Butterfly effect","Placebo effect","Nostalgia","Karma","FOMO","Gaslighting","Main character energy","The ick","Love bombing","Quarter-life crisis","Wi-Fi","Netflix and chill","Ghosting","Photosynthesis","Evolution","Democracy","Procrastination","Echo","Mona Lisa","Statue of Liberty","Eiffel Tower","Great Wall of China","Venice","Las Vegas","Area 51","The Titanic sinking","The Big Bang","Hamlet","The moon landing","Dinosaur extinction","Sleep paralysis","Hiccups","Sunburn","Tinder","Cryptocurrency","Self-driving car","Lie detector","Time travel","Zombie apocalypse","Pirate ship","Haunted house","Volcano","Tsunami","Northern Lights","Avocado toast","Sushi","Spaghetti","Fondue","Fortune cookie","Tequila shot","Espresso","Brunch","Flamingo","Sloth","Kangaroo","Penguin","Octopus","Giraffe","Peacock","Chameleon","Platypus","Jellyfish","Walk of shame","Group project","Wedding speech","Job interview","First date","Breakup text","Airport security","Black Friday","Karaoke","Escape room","Sumo wrestling","Silent disco","Influencer unboxing","Gender reveal party","Lost luggage","Escaping a bad date","Synchronised swimming","Sleepwalking","Cat video","Rubik's cube","Selfie stick","Sauna","Tarot reading","Ouija board","Magic trick","Ventriloquist","Hypnotist","Lifeguard","Paparazzi","Astronaut","Brain surgeon","Mermaid","Vampire","Ninja","Cowboy","Robot vacuum"];
+
+const IMPOSTER=["Places|Airport","Places|Hospital","Places|Casino","Places|Prison","Places|Wedding","Places|Gym","Places|Nightclub","Places|Submarine","Places|Space station","Places|Cruise ship","Places|Library","Places|Zoo","Places|Funeral","Places|Sauna","Places|Campsite","Places|Ski resort","Places|Bank","Places|Dentist","Places|Hair salon","Places|Cinema","Places|Theme park","Places|Art museum","Places|Vineyard","Places|Desert island","Places|Courtroom","Places|Beach club","Places|Laundrette","Places|Petrol station","Places|Farm","Places|Strip club","Food|Sushi","Food|Pizza","Food|Tacos","Food|Croissant","Food|Shawarma","Food|Ramen","Food|Cheesecake","Food|Popcorn","Food|Hummus","Food|Avocado","Food|Oysters","Food|Kebab","Food|Pancakes","Food|Mango","Food|Burrito","Food|Falafel","Food|Manakish","Food|Tiramisu","Food|Fondue","Food|Chicken nuggets","Jobs|Surgeon","Jobs|Pilot","Jobs|Influencer","Jobs|Lawyer","Jobs|Firefighter","Jobs|Astronaut","Jobs|DJ","Jobs|Barista","Jobs|Tattoo artist","Jobs|Wedding planner","Jobs|Spy","Jobs|Magician","Jobs|Personal trainer","Jobs|Detective","Jobs|Chef","Jobs|Zookeeper","Jobs|Estate agent","Jobs|Therapist","Jobs|Stunt double","Jobs|Lifeguard","Objects|Toothbrush","Objects|Umbrella","Objects|Mirror","Objects|Lipstick","Objects|Passport","Objects|Handcuffs","Objects|Candle","Objects|Treadmill","Objects|Selfie stick","Objects|Hammock","Objects|Glitter","Objects|Microwave","Objects|Rubik's cube","Objects|Lava lamp","Objects|Air fryer","Objects|Hair straightener","Objects|Suitcase","Objects|Toilet paper","Objects|Bubble wrap","Objects|Vinyl record","Moments|First date","Moments|Hangover","Moments|Breakup","Moments|Job interview","Moments|Road trip","Moments|Group project","Moments|Exam season","Moments|Birthday party","Moments|Jet lag","Moments|Black Friday","Moments|Halloween","Moments|New Year's Eve","Moments|Valentine's Day","Moments|Speed dating","Moments|Karaoke","Moments|Sleepover","Moments|Graduation","Moments|Moving out","Moments|Walk of shame","Moments|Proposal","Animals|Shark","Animals|Cat","Animals|Penguin","Animals|Snake","Animals|Horse","Animals|Owl","Animals|Monkey","Animals|Spider","Animals|Dolphin","Animals|Bee","Famous|Beyoncé","Famous|Cristiano Ronaldo","Famous|Taylor Swift","Famous|Albert Einstein","Famous|Cleopatra","Famous|Shakespeare","Famous|Mr Bean","Famous|Elon Musk","Famous|Kim Kardashian","Famous|Gordon Ramsay"];
+
+const BLUFF=[
+["Wombat poop is shaped like ___.","cubes"],
+["Scotland's national animal is the ___.","unicorn"],
+["The man who designed the Pringles can had some of his ashes buried in a ___.","Pringles can"],
+["Archaeologists have found edible ___ in ancient Egyptian tombs.","honey"],
+["The dot over a lowercase i is called a ___.","tittle"],
+["The plastic tip on the end of a shoelace is called an ___.","aglet"],
+["An octopus has ___ hearts.","three"],
+["Bananas are slightly ___.","radioactive"],
+["In 1932, the Australian army fought a war against ___ — and lost.","emus"],
+["Cleopatra lived closer in time to the ___ than to the building of the Great Pyramid.","moon landing"],
+["Oxford University is older than the ___ Empire.","Aztec"],
+["On Venus, a day is longer than a ___.","year"],
+["Sharks existed on Earth before ___.","trees"],
+["Before video games, Nintendo was founded in 1889 to make ___.","playing cards"],
+["The first item ever sold on eBay was a broken ___.","laser pointer"],
+["The Eiffel Tower gets about 15 cm taller in ___.","summer"],
+["Botanically, strawberries aren't berries but ___ are.","bananas"],
+["The word \"muscle\" comes from the Latin for little ___.","mouse"],
+["A \"jiffy\" is an actual unit of ___.","time"],
+["In Switzerland it's illegal to own just one ___.","guinea pig"],
+["Hot water can sometimes freeze faster than cold water. This is called the ___ effect.","Mpemba"],
+["Google's original name was ___.","BackRub"],
+["Twitter's original bird logo was named ___.","Larry"],
+["Before he was famous, Brad Pitt worked dressed as a giant ___.","chicken"],
+["The longest common English word you can type with only your left hand is ___.","stewardesses"],
+["The real name for the # symbol is the ___.","octothorpe"],
+["A shrimp's heart is in its ___.","head"],
+["Koalas have ___ so similar to humans they could confuse a crime scene.","fingerprints"],
+["The Mona Lisa has no ___.","eyebrows"],
+["Lobster was once so cheap in colonial America it was fed to ___.","prisoners"],
+["In the 1830s, ketchup was sold as a ___.","medicine"],
+["In its first year, Coca-Cola sold an average of ___ drinks a day.","nine"],
+["One of the oldest known recipes in the world is for ___.","beer"],
+["A pineapple takes about ___ years to grow.","two"],
+["Napoleon was once attacked by a horde of ___.","rabbits"],
+["Ancient Romans used ___ as mouthwash.","urine"],
+["Bluetooth is named after a ___ king.","Viking"],
+["The world's first webcam was set up to watch a ___.","coffee pot"],
+["The first video ever uploaded to YouTube was filmed at a ___.","zoo"],
+["Iceland has no ___.","mosquitoes"],
+["There are more possible games of chess than ___ in the observable universe.","atoms"],
+["Gentoo penguins \"propose\" to their partner with a ___.","pebble"],
+["Saudi Arabia imports ___ from Australia.","camels"],
+["The world's longest place name is a hill in ___.","New Zealand"],
+["Ancient Egyptians used ___ dung as contraception.","crocodile"],
+["In medieval Europe, ___ were put on trial in court.","animals"],
+["The inventor of the frisbee had his ashes turned into a ___.","frisbee"],
+["Kleenex was originally designed as a filter for ___.","gas masks"],
+["Play-Doh was originally invented to clean ___.","wallpaper"],
+["Bubble wrap was originally invented to be sold as ___.","wallpaper"],
+["Listerine was once marketed as a ___ cleaner.","floor"],
+["Cap'n Crunch's full name is Horatio Magellan ___.","Crunch"],
+["The Monopoly man's name is Rich Uncle ___.","Pennybags"],
+["___ is the only letter that doesn't appear in any US state name.","Q"],
+["The voice of Mickey Mouse was married to the voice of ___.","Minnie Mouse"],
+["Under their white fur, polar bears have ___ skin.","black"],
+["Butterflies taste with their ___.","feet"],
+["Rats make laughing sounds when they're ___.","tickled"],
+["Spain's national anthem has no ___.","lyrics"],
+["Pigeons have been trained to tell the difference between paintings by Picasso and ___.","Monet"],
+["Russia has a bigger surface area than ___.","Pluto"],
+["Sloths can hold their breath longer than ___.","dolphins"],
+["The shortest war in recorded history lasted about ___ minutes.","38"],
+["Humans share about 60% of their genes with ___.","bananas"],
+["In ancient Greece, throwing an ___ at someone was a way of proposing.","apple"],
+["The Hawaiian pizza was invented in ___.","Canada"],
+["Carrots were originally ___, not orange.","purple"],
+["A group of flamingos is called a ___.","flamboyance"],
+["The fear of long words is called hippopotomonstrosesquippedalio___.","phobia"]
+];
+
+const NHIE=["lied about my age to get in somewhere","stalked someone's profile so deep I knew their cousin's dog's name","cried during an exam","texted the person I was talking about","pretended to be on the phone to avoid someone","been kicked out of a bar","faked being sick to skip something","kissed someone in this room","had a crush on a friend's partner","cheated in an exam","lied on my CV","ghosted someone after a great date","been ghosted after what I thought was a great date","read someone's private messages","cried over a fictional character","sent a nude","had a one-night stand","skinny-dipped","hooked up with an ex","slid into a celebrity's DMs","googled myself","been on a blind date","lied about having read a book","faked an orgasm","made out with a stranger","had a secret relationship","walked in on someone having sex","been walked in on","dated two people at once","been the other person","broken a bone doing something stupid","drunk-texted an ex","thrown up in a taxi","forgotten someone's name and faked it for an hour","used someone's Netflix without them knowing","regifted a present","cut my own fringe in a crisis","lost my phone on a night out","slept through an exam","called a teacher \"mum\"","snuck into a festival or event","been on TV","had a crush on a lecturer","faked an emergency to escape a date","cried in front of my boss","quit a job by just not showing up","dyed my hair a colour I immediately regretted","stayed in a relationship I knew was over","broken up with someone over text","been broken up with over text","had a crush on someone in this room","been to a strip club","used a fake ID","travelled alone to another country","missed my stop by an hour because I fell asleep","been on a dating app while in a relationship","cheated at a board game","overheard people talking about me","talked about someone in this room behind their back","sent a message to the wrong group chat","screenshotted a conversation from this group chat","had sex in a public place","had a threesome","sexted during class or work","used a toy with a partner","kissed someone of the same sex","slept with someone on the first date","pretended to be someone else online","got a tattoo I regret","done a walk of shame","woken up next to someone and forgotten their name","stalked an ex's new partner","gone through someone's phone","already lied in this game","been in love with two people at once","laughed during sex","been rejected and pretended it was a joke","confessed feelings to someone who didn't feel the same","asked out someone who was taken","had a crush on a friend's sibling","tried to get a celebrity to notice me online","cried at a wedding I didn't even care about","got a speeding ticket","blamed a fart on someone else","peed in a pool","applied to be on a reality show","lied to a partner about where I was","forgotten a partner's birthday","slept at a stranger's house after a party","left a party without telling my friends","been dumped on my birthday","bought followers","had a finsta","deleted a post within a minute of posting it","thrown a drink in someone's face","flirted my way out of trouble","flirted with a friend's parent","had a crush on my best friend","hooked up with a best friend","kissed more than three people in one night","written a love letter","secretly hated a friend's partner","shown up hungover to a family event","been to a sex shop","watched porn with someone","had phone sex","been to a nude beach","pretended to be single","fallen for a scam","spent over £200 on one night out","cheated on a partner","been cheated on","taken back a cheater","stalked someone on LinkedIn","got into a fight with a stranger online","cried in a club","had a crush on a cartoon character","been in a situationship for over six months","broken someone's phone","lied about my body count","had sex in my parents' house","faked laughing at a date's jokes all night","eaten food off the floor at a restaurant","worn the same underwear two days in a row","sent a voice note longer than five minutes","pretended to know a song at a party","said \"I love you\" first and not heard it back","had a dream about someone in this room","been caught singing alone in my car","snooped through a host's bathroom cabinet","lied on a dating profile","sent a screenshot to the person in the screenshot","had a fake name I use at Starbucks","hooked up with someone whose name I never learned","made a fake account to check on someone","flirted with someone's partner in front of them","been on a date I left through the bathroom","said a rude word in front of a grandparent","crashed a wedding","eaten someone else's food from a shared fridge","kept a gift from an ex just because it was expensive","hidden a relationship from my parents","been told off by a stranger in public","fallen down the stairs in front of a crush","gone on holiday with someone I'd just met","cried to get out of trouble","pretended to be sick to get out of sex","sent a sext to a parent by mistake","been caught lying in this exact friend group"];
+
+const WST=["Describe your last relationship in five words","The worst thing you've ever done on a night out","Your most toxic trait, honestly","The worst pickup line you'd genuinely use","What would your Netflix documentary be called?","An ick you know is completely unreasonable","Describe this group's vibe in one sentence","A hot take that would get you kicked out of a dinner party","Your worst date ever, in eight words","Something you've lied about this week","Your secret talent nobody asked about","What's your most recent Google search? (be honest)","A text you'd send your ex if there were no consequences","Your villain origin story","The weirdest thing you do when you're home alone","Your most irrational fear","What would get you kicked out of this friend group?","The worst gift you've ever received","A red flag you ignore every single time","What you'd do with £1 million in 24 hours","The pettiest thing you've ever done","Your most toxic dating habit","An opinion that makes people gasp","The most embarrassing song you know all the words to","What would you be famous for in another universe?","The title of your autobiography","Describe your love life as a weather forecast","What your mum thinks you're doing right now","Your most chaotic 3am thought","The last lie you told your boss or lecturer","Something you're weirdly competitive about","Your dating app bio, but brutally honest","Your celebrity hall pass","What would you name your yacht?","The worst advice you've ever followed","The most out-of-pocket thing your parents have said to you","Your last meal on death row","Something you'd never admit to a partner","Your most unhinged shower thought","Write a fake horoscope for the person on your left","Your ex, described as a dish on a menu","The most expensive mistake you've ever made","A conspiracy theory you lowkey believe","Your go-to excuse for leaving a party","Something that instantly makes someone hotter","Something that instantly turns you off","Rate your kissing out of 10 and justify it","Your guilty-pleasure TV show","The most rebellious thing you did as a teenager","Your weirdest crush ever","What you'd do if you were invisible for a day","Your worst haircut, described","An unpopular food opinion","The pettiest reason you ended a friendship or relationship","Your best comeback, ever","What would make you walk out of a date immediately?","The worst thing you've said in a job interview","One law you'd pass as Prime Minister for a day","The most dramatic thing you've done for love","What do you think happens after we die?","Your most embarrassing autocorrect fail","Describe your morning routine like a nature documentary","Your sex life as a film title","The strangest place you've fallen asleep","Advice for your 16-year-old self in seven words","The weirdest compliment you've ever received","A habit of yours that would scare people","The most chaotic text you've ever sent","Your flirting technique in one sentence","What would you be arrested for in a film about your life?","The thing you'd grab first in a fire (not a person)","A word you secretly can't pronounce","Your hidden dealbreaker","The most money you've wasted on something stupid","Your go-to karaoke song","Something you were wrong about for way too long","Write a one-star review of this party","The first line of your best-man or maid-of-honour speech for the person on your right","A harmless lie you've kept up for years","The most savage thing you've said to a sibling","The first thing you'd buy as a billionaire","Your most controversial opinion about love","Describe your type in five words","Your zombie apocalypse survival plan","The weirdest dream you remember","A sentence that would make your grandma faint","Pitch your own reality show in one line","Your \"I'll never do that again\" moment","What will you get cancelled for in ten years?","Your secret petty revenge","Something you think about way too much","What would you call your OnlyFans?","The name you'd give your future child that everyone would hate","Your love language, but make it toxic","The rumour you'd start about yourself","Your biggest flex that isn't impressive at all","A movie that ruined your view of relationships","The worst thing someone could find in your bag right now","Describe your ex in three words — no swearing"];
+
+const TRUTHS=["What's the most embarrassing thing in your camera roll right now?","Who here would you call first if you needed an alibi?","What's something you've never told anyone in this room?","Who was your worst kiss and why?","What's the biggest lie you've told your parents?","What are your current crush's initials?","If you had to date someone in this room, who?","What's the last thing you searched on your phone?","What's the most childish thing you still do?","What's a secret you're keeping for someone else (no names)?","When did you last cry, and why?","What's the meanest thing you've said about someone here?","What's your body count?","What's the weirdest place you've had sex?","Have you ever had feelings for a friend's partner?","What's the worst thing you've done to an ex?","What do you honestly think of the person on your left?","Who here would you trust least with a secret?","What's a rumour about you that was actually true?","What's the most trouble you've ever been in?","What's your most irrational jealousy?","What's your daily screen time? Show us.","Read out the last message you sent.","Show us the last photo you took.","What's your most toxic trait?","What would you change about your last relationship?","Who here has the best body?","Who here would make the worst partner?","What's the most you've spent on one night out?","What's the cringiest thing you've done to impress a crush?","Have you ever pretended to like someone for a favour?","What's the longest you've gone without showering?","What do you hope nobody ever finds on your phone?","What's your biggest regret from this year?","What do you judge people for but secretly do yourself?","Who was your first kiss and how bad was it?","What's a fantasy you've never acted on?","What's the most embarrassing thing that's happened during a hookup?","Who here have you had a dream about?","Which dealbreaker have you ignored for someone hot?","What's the pettiest thing you've done in a relationship?","If you had to delete one number in this room, whose?","What's the worst date you've ever been on?","Have you ever stalked an ex's new partner?","What's the last lie you told?","Who in this room is most likely to be famous, and who never will be?","What's your most embarrassing nickname?","What do your parents not know about you?","What's one thing you'd do if nobody could ever find out?","Have you ever ghosted anyone in this room?","What was your most cringe phase?","What's your guilty-pleasure song?","What's the strangest thing you find attractive?","Rank the last three people you kissed.","Have you ever had a crush on a friend's parent?","What's the worst thing you've said in an argument?","What's your most unpopular opinion?","Who was your hardest heartbreak?","What's the most romantic thing you've ever done?","What's the craziest thing you've done for money?","What's your most embarrassing drunk story?","Have you ever sent a nude you regret?","What would your ex say is your worst habit?","Who here gives the worst advice?","Who's the celebrity crush you're embarrassed about?","Describe your ideal hookup in three words.","What's the longest you've gone without sex?","What's the most daring thing you've done in bed?","What's the worst job you've ever had?","What's something you pretend to understand but don't?","What's the most jealous you've ever been?","Whose life in this room would you swap with for a week?","What's the worst text you've ever sent?","Who here do you think has the most secrets?","What's your favourite thing about the person opposite you?","Which ex would you get back with?","Have you ever had a crush on someone in this room?","What's the most embarrassing thing you've done on social media?","What's the most awkward thing you've overheard?","Who in this room do you think talks about you the most?","What's the biggest red flag you have?","What's something you lied about in this game already?","What's a compliment you secretly want to hear?","What's the boldest thing you've done to get someone's attention?","Who here would you never let set you up on a date?","What's the most embarrassing thing you've said during sex?","What's something you're glad your parents never found out?","What's the most recent thing you've stolen, even something tiny?","What's the worst thing you've done on a dating app?","What do you actually think of your best friend's partner?"];
+
+const DARES=["Let the group read your last five Google searches","Text your crush \"hey stranger\" and show us the reply","Do an impression of someone in the room until someone guesses who","Let the person on your left post a story from your account","Speak in an accent the group picks for the next three rounds","Call a friend and sing happy birthday even though it isn't their birthday","Show the group your screen time","Send the fifth photo in your camera roll to the group chat","Do 20 squats while saying something nice about each player","Let someone scroll your camera roll for 30 seconds","Give a dramatic reading of your last text conversation","Text your mum \"I need to tell you something\" and wait two minutes before explaining","Do a runway walk across the room","Let the group choose your profile picture for 24 hours","Talk without closing your mouth until your next turn","Do your best seductive dance for 30 seconds","Give a willing player a 20-second chair dance","Kiss the player of your choice on the cheek","Whisper something flirty in the ear of the person on your right","Swap an item of clothing with someone","Let someone draw on your face with a pen","Call a random contact and keep them on the phone for a minute without explaining","Like the oldest photo on your crush's profile","Post \"I have an announcement\" on your story with no context","Do a dance the group chooses","Show the most embarrassing photo on your phone","Play your last voice note out loud","Rate everyone's outfit out of 10, honestly","Act out a breakup with the person on your left","Propose dramatically to someone in the room","Let the group write your next Instagram caption","Do your best fake orgasm sound","Describe your last hookup using only animal noises","Text the third person in your contacts \"thinking about you\"","Hold a plank for 45 seconds","Commentate everything the person on your right does for two minutes","Give a one-minute TED talk on a topic the group chooses","Do your best impression of your ex","Let the group send one message from your phone (you get one veto)","Let the group rename you in the group chat for a week","Sing the chorus of a song the group picks","Hold hands with the person on your left until your next turn","Sit on a willing player's lap for the next round","Read out your last DM","Re-enact your most embarrassing moment in slow motion","Do a TV infomercial selling the person on your right","Tell everyone your honest first impression of them","Let someone else reply to your next three texts","Do 10 push-ups while the group counts","Eat a lemon slice without pulling a face","Let the group choose your lock screen for a week","Narrate your love life like a nature documentary","Act like a cat until your next turn","Recreate your dating app photos, poses included","Freestyle rap about the person on your left","Put an ice cube down your top and leave it","Make your most unflattering selfie your profile picture for an hour","Attempt the worm","Talk only in rhymes until your next turn","Re-enact a famous film scene with a partner of your choice","Let someone style your hair however they want","Fake-faint dramatically onto the nearest sofa","Show your most-used emoji and explain yourself","Let the group look at your For You page for 30 seconds","Text the last person you kissed \"I miss your vibe\"","Tell your dirtiest joke","Eat a banana as seductively as possible","Get blindfolded and guess whose hand you're holding","Make out with the wall like it's your crush for ten seconds","Moan the alphabet","Let someone tickle you for 15 seconds without laughing","Put on lipstick without a mirror and keep it on all game","Speak only in questions until your next turn","Give a toast to the person here you've known the shortest","Swap phones with someone for two minutes","Read out the last three things in your Notes app","Do a striptease, stopping at the first layer","Send a voice note of you singing to the group chat","Impersonate a celebrity until someone guesses","Dance to a full chorus of the group's choice","Give the person on your right a 30-second shoulder massage","Let the group read your last message to your mum","Say something in a sexy voice to the person opposite you","Call someone and order a pizza in a terrible accent (cancel after)","Show the last person you stalked on Instagram"];
+
+const WYR=["know when you'll die|know how you'll die","always say exactly what you're thinking|never speak again","read your partner's mind|have your partner read yours","relive your most embarrassing moment once a week|have it go viral once","lose every photo you own|lose every message you've ever sent","be famous but hated|be unknown but loved","have your browser history made public|have your camera roll made public","date someone perfect but boring|date someone chaotic but exciting","be stuck in a lift with your ex|be stuck in a lift with your boss","always be 10 minutes late|always be 2 hours early","never use social media again|never watch a film or series again","have your ex as your boss|have your boss as your ex","live in the past|live in the future","be rich with no friends|be broke with amazing friends","fight one horse-sized duck|fight 100 duck-sized horses","give up sex for a year|give up your phone for a year","have your parents read your sexts|have your boss read your diary","be the funniest person in the room|be the smartest person in the room","speak every language|play every instrument","have a rewind button for life|have a pause button for life","be able to fly|be invisible","be stranded on an island with your ex|be stranded alone","marry for money|marry for love and stay broke","only eat sweet food forever|only eat savoury food forever","be a famous influencer|be a respected scientist nobody's heard of","have a partner who's a great kisser but bad in bed|have a partner who's a bad kisser but great in bed","only have sex with the lights on|only have sex with the lights off","always have to say yes|always have to say no","lose your memories of the last five years|not make new memories for five years","know every secret your friends have|have them know every secret you have","see 10 minutes into the future|see 1,000 years into the future","have hiccups for a year|feel like sneezing but never sneeze for a year","never be able to lie|never be able to tell when someone's lying","travel the world for free but alone|stay home with all your friends","get a \"we need to talk\" text from your crush|get one from your boss","have your diary read out at your wedding|have your search history read out at your wedding","date someone who posts you constantly|date someone who never posts you","go back to school|work 60-hour weeks","live without the internet|live without heating or air con","have a dragon|be a dragon","accidentally like your ex's 2018 photo|accidentally send your crush a voice note of you snoring","be single forever|be with someone you don't love forever","have perfect hair forever|have perfect skin forever","forget your partner's birthday|have them forget yours","have a threesome with two strangers|have a threesome with two friends","kiss someone in this room|tell everyone your body count","have your nudes leaked|have your private messages leaked","date someone with no sense of humour|date someone with no sense of hygiene","get caught by your parents|catch your parents","get paid to stay single|get paid to date someone your mum picks","lose the ability to read|lose the ability to speak","be the best player on a losing team|be the worst player on a winning team","restart life at 10 with your current memories|stay exactly where you are","be a genius nobody believes|be an idiot everybody trusts","live on a beach|live in the mountains","see your partner's full dating history|never know anything about it","give up coffee|give up alcohol","find true love|find £10 million","be remembered in history books|be rich in your lifetime","have every argument you have livestreamed|have every date you go on livestreamed","only be able to whisper|only be able to shout","have a personal chef|have a personal driver","date someone famous|date someone with a famous ex","get roasted on live TV|roast your friends on live TV","live inside a rom-com|live inside a horror film","control the weather|control time","know every exam answer|never need to sleep","have one long relationship|have many short exciting ones","go on a reality dating show|go on a survival show","tell your crush you like them right now|never tell them","spend a night in a haunted house|spend a week without your phone","be rich and ugly|be poor and stunning","redo your last breakup|redo your first kiss","date your friend's ex|have your friend date your ex","wake up with a new talent every day|wake up speaking a new language every year","have a clone go on your dates|have a clone go to your job","be stranded with someone who never stops talking|be stranded with someone who never talks","date someone very jealous|date someone who doesn't care at all","never clean again|never cook again","move to a new country alone|stay in your hometown forever","be a vampire|be a werewolf","lose your sense of humour|lose your sex drive","get your partner's name tattooed|get your partner's face tattooed","wear one outfit forever|never wear the same outfit twice","read minds but never switch it off|be invisible but only when nobody's looking","be the main character|be the plot twist","have a perfect memory|have perfect intuition","lose a friend over a secret|keep a secret that eats you alive","have sex in public once|never have sex in a bed again","make out with your celebrity crush once|date a normal person who adores you","text only in emojis|talk only in song lyrics","meet your future self|meet your past self","go viral for something embarrassing|never be known for anything","publicly give your ex a 5-star review|publicly give your ex a 1-star review","have your mum pick your partner|have your ex pick your partner","be able to talk to animals|speak to the dead","have sex with your celebrity crush and tell no one|lie and tell everyone you did","always be slightly drunk|always be slightly hungover","know the truth about aliens|know the truth about what happens after death","have a partner who's 10 years older|have a partner who's 10 years younger (adult!)","be stuck on a 12-hour flight next to your ex|next to a crying baby","find out your partner cheated|never find out","have no phone for a month|have no friends for a month"];
+
+const FLAGS=["They still have their ex's photos on their Instagram","They call their mum every single day","They have a 10-step skincare routine","They've never been in a relationship and they're 28","They're still best friends with their ex","They split the bill down to the penny","They want to look through your phone \"just because\"","They post you on their story after the first date","They keep a Notes list of restaurants to take you to","They have no social media at all","They own more than 15 houseplants","They reply to every text within a minute","They take six hours to reply but always reply","They correct your grammar mid-argument","They know all your friends' birthdays","They have a burner account","They're rude to waiters but sweet to you","They cry at Pixar films","They want kids by 30","They keep a spreadsheet of their budget — and yours","They plan a surprise trip on the second date","They say \"I love you\" after two weeks","They've been engaged three times","They have a matching tattoo with their ex","They hate dogs","They're 30 and still live with their parents","They talk about their therapist a lot","They never post you","They have Tinder \"for the memes\"","They hold your hand in public every single time","They know your coffee order after one date","They text \"good morning\" every day without fail","They watch all your stories but never reply","They have a strict 10pm bedtime","They call you by your full name","They have a celebrity hall-pass list","They follow 2,000 models on Instagram","They've read every self-help book ever","They want a joint bank account after three months","They ask your star sign before your name","They invite you to a family wedding on date three","They're still in a group chat with their ex's family","They do your laundry without being asked","They go to the gym every single day","They've never cried in front of anyone","They share their location with 15 people","They want to share locations on day one","They named their car","They talk to their pets in a baby voice","They say \"I'm not like other people\"","All their close friends are exes","They photograph every meal","They have strong opinions about which way the toilet roll goes","They're always \"busy\" on weekends","They game until 4am","They read you your horoscope every morning","They don't drink at all","They drink every single day","They do a 5am ice bath","They tell you their body count on the first date","They ask for your body count on the first date","They have a secret Pinterest wedding board","They've never seen a single film you love","They still use Facebook every day","They're \"brutally honest\" about everything","They have a new personality every three months","They always apologise first after a fight","They want to meet your friends before your family","They need \"space\" after every date","They send memes all day but never call","They call instead of texting","They plan your birthday a month ahead","They lie about tiny things, like what they ate","They have a podcast","They can only cook pasta","They have no bed frame, just a mattress on the floor","They own one towel","They wear sunglasses indoors","They clap when the plane lands","They fully recline their seat on a one-hour flight","They put the carton back with one sip left","They read the last page of a book first","They put pineapple on pizza","You are exactly their type — every ex looks like you","They want an open relationship","They refuse to use labels after six months","They kiss on the first date","They hate surprises","They keep every receipt","They know their ex's new partner's full name","They wrote you a song","They only communicate in voice notes","They tip 25% every time","They made you a playlist after the first date","They want to know where you are at all times","They bring up your ex's name in arguments","They tell you honestly when an outfit looks bad","They're on their phone all through dinner","They get along with your mum better than you do","They have a five-year plan for you both after one month","They still have their ex's number saved with a heart","They've never had a friend of the opposite sex","They name-drop famous people they've met","They reply \"k\"","They remember the name of your childhood pet","They insist on paying every time","They ghosted their last partner","They're friends with all their exes' friends","They know every lyric to every Taylor Swift song"];
+
+const WAVE=["Cold|Hot","Overrated|Underrated","Red flag|Green flag","Boring|Thrilling","Cheap|Expensive","Bad first-date topic|Great first-date topic","Easy to forgive|Unforgivable","Not sexy|Very sexy","Normal|Weird","Useless superpower|Best superpower","Healthy|Unhealthy","Forgettable|Iconic","Mild|Spicy","Casual|Formal","Introvert activity|Extrovert activity","Ugly word|Beautiful word","Smells bad|Smells amazing","Easy job|Hard job","Underpaid|Overpaid","Low-effort gift|High-effort gift","Basic|Niche","Cringe|Cool","Terrible pickup line|Great pickup line","Safe|Dangerous","Old-fashioned|Futuristic","Tastes bad|Tastes good","Quiet|Loud","Passing trend|Timeless","Mainstream|Underground","Villain|Hero","Morning-person thing|Night-owl thing","Takes skill|Takes luck","Fragile|Indestructible","Tiny|Huge","Harmless lie|Terrible lie","Ick|Rizz","Friendly|Flirty","Sad song|Happy song","Comfort food|Fancy food","Better as a kid|Better as an adult","Waste of money|Worth every penny","Never say on a first date|Always say on a first date","Unpopular opinion|Popular opinion","Bad film|Masterpiece","Weak superhero|Strong superhero","Dumb|Genius","Do it sober|Only do it drunk","Rude|Polite","Bad tattoo idea|Good tattoo idea","Exhausting|Relaxing","Low stakes|High stakes","Underrated city|Overrated city","Bad pet name|Great pet name","Worst holiday|Best holiday","Sounds fake but it's real|Sounds real but it's fake","Peasant|Royalty","Tacky|Classy","Annoying|Charming","Ancient|Modern","Calm|Chaotic","Small-town energy|Big-city energy","Side character|Main character","Friend zone|Marriage material","Cheap thrill|Life-changing","Kid's toy|Adult toy","Mildly awkward|Unbearably awkward","Bad at parties|Life of the party","Ruins a date|Saves a date","Weird flex|Impressive flex","Totally legal|Definitely illegal","Easy to learn|Impossible to master","Gross|Delicious","Bad habit|Good habit","Unattractive trait|Attractive trait"];
+
+{
+const MLT={truth:DECKS.truth,nsfw:DECKS.nsfw};
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const shuffle=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const shuffleN=n=>shuf([...Array(n).keys()]);
+const R=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 let me=null;
 try{me=localStorage.getItem('mlt-id')}catch(e){}
 if(!me){me='p'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('mlt-id',me)}catch(e){}}
-let players=[],game=null,gotP=false,gotG=false,selMode='secret',selDeck='truth',spun={},drawn=-1;
-const show=id=>['status','join','lobby','play'].forEach(s=>$(s).classList.toggle('hide',s!==id));
-const status=t=>{$('status').innerHTML='<p>'+t+'</p>';show('status')};
-const nameOf=id=>{const p=players.find(p=>p.id===id);return p?p.name:'Someone'};
-const qText=g=>{const d=DECKS[g.deck];return d[g.qs[g.qi%g.qs.length]%d.length]+'?'};
+let players=[],game=null,ready=false,busy=false,spun={},endSent=0,drawn=-1,lastHtml='';
+const OPT={mode:'secret',deck:'truth',time:60,hint:'on'};
 
+/* ---------- networking ---------- */
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3500)}
+async function send(body){
+  try{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0}
+  catch(e){busy=false;toast('Connection hiccup. If it keeps happening, refresh.')}
+}
+const G=d=>send({path:'game/main',data:d,merge:true});
+const GS=d=>send({path:'game/main',data:d});
+const P=d=>send({path:'players/'+me,data:d,merge:true});
+const delP=id=>send({path:'players/'+id,del:true});
+
+/* ---------- helpers ---------- */
+const pl=id=>players.find(p=>p.id===id);
+const nameOf=id=>{const p=pl(id);return p?p.name:'Someone'};
+const nm=id=>esc(nameOf(id));
+const rand=()=>players[Math.floor(Math.random()*players.length)];
+const nextOf=id=>{const i=players.findIndex(p=>p.id===id);return players[(i+1)%players.length].id};
+const qOf=(g,arr)=>arr[g.qs[g.qi%g.qs.length]%arr.length];
+const myV=g=>{const p=pl(me);return p&&p.vr===g.round?p.v:undefined};
+const resp=(g,pool)=>(pool||players).filter(p=>p.vr===g.round);
+const allIn=(g,pool)=>{pool=pool||players;return (pool.length>0&&pool.every(p=>p.vr===g.round))||g.force===g.round};
+const tally=rs=>{const t={};rs.forEach(p=>{if(p.v!=null)t[p.v]=(t[p.v]||0)+1});return Object.entries(t).sort((a,b)=>b[1]-a[1])};
+const left=g=>Math.max(0,Math.ceil(((g.ends||0)-Date.now())/1000));
+function anim(g){const a=drawn!==g.round;drawn=g.round;return a?' pop':''}
+const card=(small,big,tone,extra)=>`<div class="card ${tone||'gold'}${extra||''}">${small?`<small>${small}</small>`:''}<div class="q">${big}</div></div>`;
+const dark=(inner,extra)=>`<div class="card dark${extra||''}">${inner}</div>`;
+const say=t=>`<p class="say">${t}</p>`;
+const nextBtn=(l,a)=>`<button class="big next" data-a="${a||'next'}">${l||'Next'}</button>`;
+const pickBtns=(list,a,sel,dis)=>`<div class="pick">${list.map(p=>`<button data-a="${a}" data-x="${esc(p.id)}" class="${sel===p.id?'on':''}" ${dis&&dis(p)?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`;
+function counter(g,pool,label){
+  pool=pool||players;const n=resp(g,pool).length;
+  return say(`${n} of ${pool.length} ${label||'in'}`)+(n<pool.length&&g.force!==g.round?`<div class="c"><button class="link" data-a="force">Someone's AFK — skip waiting</button></div>`:'');
+}
+function board(scores,title){
+  const rows=Object.entries(scores||{}).filter(([id])=>pl(id)||id==='A'||id==='B').sort((a,b)=>b[1]-a[1]);
+  if(!rows.length)return'';
+  const max=Math.max(1,...rows.map(r=>r[1]));
+  return `<div class="board"><p class="say">${title||'Scoreboard'}</p>${rows.map(([id,n])=>`<div class="bar"><span>${id==='A'||id==='B'?'Team '+id:nm(id)}</span><div><i style="width:${Math.max(0,n)/max*100}%"></i></div><b>${n}</b></div>`).join('')}</div>`;
+}
+const add=(s,id,n)=>({...s,[id]:((s||{})[id]||0)+n});
+const field=(name,ph,max,ta)=>ta?`<textarea name="${name}" id="${name}_${game.round}" placeholder="${ph}" maxlength="${max||140}" rows="3"></textarea>`:`<input name="${name}" id="${name}_${game.round}" placeholder="${ph}" maxlength="${max||80}" autocomplete="off">`;
+const form=(a,inner,btn)=>`<form class="frm" data-a="${a}">${inner}<button type="submit" class="big">${btn||'Submit'}</button><p class="err" id="err"></p></form>`;
+function optRow(k,list){return `<div class="opts">${list.map(([v,l,s])=>`<button class="opt ${String(OPT[k])===String(v)?'on':''}" data-a="opt" data-k="${k}" data-x="${v}"><b>${l}</b>${s?`<span>${s}</span>`:''}</button>`).join('')}</div>`}
+const timer=g=>`<p class="tmr" id="tmr">${left(g)}</p>`;
+function endTurn(g,data){if(endSent===g.round)return;endSent=g.round;G(data)}
+
+/* ---------- games ---------- */
+const GAMES={};
+
+GAMES.mlt={name:'Most Likely To',blurb:'Point fingers. Truth deck or NSFW deck.',
+  how:'<b>Secret question:</b> only the asker sees it. They say a name out loud and tap them, then a coin flip decides if everyone gets to see the question. <b>Group vote:</b> everyone sees it and votes in secret. If one person gets a majority, the result is revealed.',
+  min:2,minFor:()=>OPT.mode==='vote'?3:2,
+  opts:()=>'<p class="lbl">Mode</p>'+optRow('mode',[['secret','Secret question','Coin flip decides the reveal'],['vote','Group vote','Majority reveals']])+'<p class="lbl">Deck</p>'+optRow('deck',[['truth','Truth','Weirdly specific, slightly evil'],['nsfw','NSFW','Filthy. 18+ only']]),
+  start:()=>({mode:OPT.mode,deck:OPT.deck,qs:shuffleN(MLT[OPT.deck].length),qi:0,phase:'ask',asker:rand().id,target:null,coin:null}),
+  view(g){
+    const tone=g.deck==='nsfw'?'hot':'gold',q=esc(qOf(g,MLT[g.deck]))+'?',an=anim(g);
+    if(g.mode==='secret'){
+      if(g.phase==='ask'){
+        if(g.asker===me)return card("Only you can see this. Who's most likely to…",q,tone,an)+say('Say a name out loud, then tap them:')+pickBtns(players.filter(p=>p.id!==me),'pick');
+        return dark(`<p class="big2">${nm(g.asker)}</p><p class="mute">is reading a secret question. Wait for them to say a name…</p>`,an)+`<div class="c"><button class="link" data-a="next">Skip their turn</button></div>`;
+      }
+      const done=spun[g.round],heads=g.coin==='heads';
+      if(!done)setTimeout(()=>{spun[g.round]=1;lastHtml='';render()},1650);
+      let h=dark(`<p class="mute">${nm(g.asker)} picked</p><p class="big2">${nm(g.target)}</p><div class="coin ${done?'':'spin'}">${done?(heads?'HEADS':'TAILS'):''}</div>`+(done?(heads?'<b>Heads — the question gets revealed.</b>':`<b>Tails — the question stays secret.</b><p class="mute">${nm(g.target)} will never know why.</p>`):'<p class="mute">Flipping the coin…</p>'));
+      if(done&&heads)h+=card(`${nm(g.asker)} has to read it out loud. Who's most likely to…`,q,tone,' gap');
+      return h+(done?nextBtn('Next turn'):'');
+    }
+    let h=card("Who's most likely to…",q,tone,an);
+    if(!allIn(g))return h+say(myV(g)?'Vote locked in. You can still change it.':'Tap who you think it is. Votes are secret.')+pickBtns(players,'vote',myV(g))+counter(g,null,'voted');
+    const rs=resp(g),t=tally(rs),top=t[0];
+    if(top&&top[1]>rs.length/2)h+=dark(`<p class="mute">The majority has spoken</p><p class="big2">${nm(top[0])}</p>`+voteBars(t),' gap');
+    else h+=dark('<p class="big2">No majority</p><p class="mute">Nobody got more than half the votes, so the result stays hidden.</p>',' gap');
+    return h+nextBtn('Next question');
+  },
+  act(a,x,g){
+    if(a==='pick')G({phase:'flip',target:x,coin:Math.random()<.5?'heads':'tails'});
+    else if(a==='vote')P({v:x,vr:g.round});
+    else if(a==='next')G(g.mode==='secret'?{round:R(),qi:g.qi+1,phase:'ask',asker:nextOf(g.asker),target:null,coin:null}:{round:R(),qi:g.qi+1});
+  }};
+function voteBars(t){const max=Math.max(1,...t.map(r=>r[1]));return `<div class="board">${t.map(([id,n])=>`<div class="bar"><span>${nm(id)}</span><div><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`).join('')}</div>`}
+
+GAMES.headsup={name:'Heads Up',blurb:'Act it out before the timer runs out.',
+  how:'One person acts out the word on their screen without saying it. Everyone else shouts guesses. Tap <b>Got it</b> or <b>Skip</b> as fast as you can. The actor scores a point for every word guessed.',
+  min:2,opts:()=>'<p class="lbl">Turn length</p>'+optRow('time',[[45,'45 seconds'],[60,'60 seconds'],[90,'90 seconds']]),
+  start:()=>({qs:shuffleN(HEADSUP.length),qi:0,actor:rand().id,phase:'ready',scores:{},got:[],time:+OPT.time}),
+  view(g){
+    const an=anim(g);
+    if(g.phase==='ready'){
+      if(g.actor===me)return dark('<p class="big2">Your turn to act</p><p class="mute">Keep your screen hidden. Act out each word without saying it while everyone shouts guesses.</p>',an)+nextBtn("Go — start the timer",'go');
+      return dark(`<p class="big2">${nm(g.actor)}</p><p class="mute">is about to act. Get ready to shout.</p>`,an)+board(g.scores);
+    }
+    if(g.phase==='play'){
+      if(g.actor===me)return timer(g)+card('Act this out',esc(qOf(g,HEADSUP)),'gold',an)+`<div class="two"><button class="skip" data-a="skip">Skip</button><button class="got" data-a="got">Got it</button></div>`;
+      return timer(g)+dark(`<p class="big2">${nm(g.actor)}</p><p class="mute">is acting. Shout your guesses!</p><p><b>${g.got.length}</b> guessed so far</p>`,an);
+    }
+    return dark(`<p class="mute">Time's up!</p><p class="big2">${nm(g.actor)} got ${g.got.length}</p><p class="mute">${g.got.map(esc).join(' · ')||'Nothing. Tragic.'}</p>`,an)+board(g.scores)+nextBtn('Next actor');
+  },
+  act(a,x,g){
+    if(a==='go')G({phase:'play',ends:Date.now()+g.time*1000,got:[],round:R()});
+    else if(a==='got'||a==='skip'){if(busy)return;busy=true;G(a==='got'?{got:[...g.got,qOf(g,HEADSUP)],qi:g.qi+1}:{qi:g.qi+1})}
+    else if(a==='next')G({phase:'ready',actor:nextOf(g.actor),round:R()});
+  },
+  tick(g){
+    if(g.phase!=='play')return;const t=$('tmr');if(t)t.textContent=left(g);
+    if(g.actor===me&&Date.now()>=g.ends)endTurn(g,{phase:'end',scores:add(g.scores,g.actor,g.got.length)});
+  }};
+
+const FB_RULES=['','Describe it — you can say anything except the name itself.','One word only. Choose it wisely.','Charades. No talking at all.'];
+GAMES.fishbowl={name:'Fishbowl',blurb:'Same names, three rounds: describe, one word, charades.',
+  how:'Everyone secretly adds 3 names (celebrities, characters, people you all know). Two teams take turns. Round 1 you describe them, round 2 you get one word, round 3 is charades. The same names come back every round, so it gets funnier each time.',
+  min:4,opts:()=>'<p class="lbl">Turn length</p>'+optRow('time',[[45,'45 seconds'],[60,'60 seconds'],[90,'90 seconds']]),
+  start:()=>({phase:'submit',sid:R(),time:+OPT.time,scores:{A:0,B:0}}),
+  view(g){
+    const an=anim(g);
+    if(g.phase==='submit'){
+      const subs=players.filter(p=>p.fbs===g.sid),mine=pl(me)||{};
+      let h=mine.fbs===g.sid?dark('<p class="big2">Your names are in</p><p class="mute">Waiting for everyone else…</p>',an)
+        :dark('<p class="big2">Add 3 names</p><p class="mute">Famous people, characters, or anyone the whole group knows. Keep them secret.</p>',an)+form('fbsub',field('n1','Name 1')+field('n2','Name 2')+field('n3','Name 3'),'Drop them in the bowl');
+      h+=say(`${subs.length} of ${players.length} have added names`);
+      if(subs.length>=players.length)h+=nextBtn('Start round 1','fbstart');
+      else if(subs.length>=2)h+=`<div class="c"><button class="link" data-a="fbstart">Start without the rest</button></div>`;
+      return h;
+    }
+    const tm=t=>`<div class="team ${g.team===t?'on':''}"><b>Team ${t} · ${g.scores[t]}</b><span>${g.teams[t].map(nm).join(', ')}</span></div>`;
+    const teams=`<div class="teams">${tm('A')}${tm('B')}</div>`;
+    if(g.phase==='ready'){
+      const top=dark(`<p class="mute">Round ${g.rnd} of 3 · ${g.bowl.length} names left in the bowl</p><p class="big2">${['','Describe','One word','Charades'][g.rnd]}</p><p>${FB_RULES[g.rnd]}</p>`,an);
+      if(g.actor===me)return top+say(`You're up for Team ${g.team}. Hide your screen.`)+nextBtn('Go — start the timer','go')+teams;
+      return top+say(`<b>${nm(g.actor)}</b> is up. Team ${g.team} guesses.`)+teams;
+    }
+    if(g.phase==='play'){
+      if(g.actor===me)return timer(g)+card(FB_RULES[g.rnd],esc(g.bowl[0]),'gold',an)+`<div class="two"><button class="skip" data-a="skip">Skip</button><button class="got" data-a="got">Got it</button></div>`+say(`${g.bowl.length} left in the bowl`);
+      return timer(g)+dark(`<p class="big2">${nm(g.actor)}</p><p class="mute">Team ${g.team}, guess! ${FB_RULES[g.rnd]}</p><p><b>${g.got.length}</b> this turn · ${g.bowl.length} left</p>`,an)+teams;
+    }
+    if(g.phase==='turnEnd')return dark(`<p class="mute">Time's up!</p><p class="big2">Team ${g.team} got ${g.got.length}</p><p class="mute">${g.got.map(esc).join(' · ')}</p>`,an)+teams+nextBtn('Next team');
+    if(g.phase==='roundEnd'){
+      if(g.rnd<3)return dark(`<p class="mute">The bowl is empty!</p><p class="big2">Round ${g.rnd} done</p><p>Next up: ${['','','One word only','Charades'][g.rnd+1]}. Same names.</p>`,an)+teams+nextBtn(`Start round ${g.rnd+1}`,'fbround');
+      const w=g.scores.A===g.scores.B?'It\'s a tie!':`Team ${g.scores.A>g.scores.B?'A':'B'} wins!`;
+      return dark(`<p class="mute">Game over</p><p class="big2">${w}</p>`,an)+teams+nextBtn('Play again','end');
+    }
+    return '';
+  },
+  act(a,x,g,el){
+    if(a==='fbsub'){const n=['n1','n2','n3'].map(k=>el.elements[k].value.trim()).filter(Boolean);if(n.length<3)return err('Add all 3 names');P({fb:n,fbs:g.sid})}
+    else if(a==='fbstart'){
+      const all=[...new Map(players.filter(p=>p.fbs===g.sid).flatMap(p=>p.fb).map(n=>[norm(n),n])).values()];
+      const ids=players.map(p=>p.id),A=ids.filter((_,i)=>i%2===0),B=ids.filter((_,i)=>i%2===1);
+      G({phase:'ready',rnd:1,all,bowl:shuf(all),teams:{A,B},team:'A',ti:{A:0,B:0},actor:A[0],got:[],round:R()});
+    }
+    else if(a==='go')G({phase:'play',ends:Date.now()+g.time*1000,got:[],round:R()});
+    else if(a==='got'){if(busy)return;busy=true;const bowl=g.bowl.slice(1),d={bowl,got:[...g.got,g.bowl[0]],scores:add(g.scores,g.team,1)};if(!bowl.length)d.phase='roundEnd';G(d)}
+    else if(a==='skip'){if(busy||g.bowl.length<2)return;busy=true;G({bowl:[...g.bowl.slice(1),g.bowl[0]]})}
+    else if(a==='next')G(fbPass(g));
+    else if(a==='fbround')G({...fbPass(g),rnd:g.rnd+1,bowl:shuf(g.all)});
+  },
+  tick(g){
+    if(g.phase!=='play')return;const t=$('tmr');if(t)t.textContent=left(g);
+    if(g.actor===me&&Date.now()>=g.ends)endTurn(g,{phase:'turnEnd'});
+  }};
+function fbPass(g){
+  const t=g.team,nt=t==='A'?'B':'A',ti={...g.ti,[t]:g.ti[t]+1},list=g.teams[nt].filter(id=>pl(id)).length?g.teams[nt].filter(id=>pl(id)):g.teams[nt];
+  return {phase:'ready',team:nt,ti,actor:list[ti[nt]%list.length],got:[],round:R()};
+}
+
+GAMES.imposter={name:'Imposter',blurb:'Everyone knows the secret word except one liar.',
+  how:'Everyone gets the same secret word, except the imposter. Go round the circle and each say ONE word linked to it, then argue and vote. The imposter has to blend in without knowing the word.',
+  min:3,opts:()=>'<p class="lbl">Give the imposter a hint?</p>'+optRow('hint',[['on','Yes','They see the category'],['off','No','Hard mode']]),
+  start:()=>({qs:shuffleN(IMPOSTER.length),qi:0,phase:'clues',imp:rand().id,first:rand().id,hint:OPT.hint}),
+  view(g){
+    const [cat,word]=qOf(g,IMPOSTER).split('|'),an=anim(g);
+    if(g.phase==='clues'){
+      const c=g.imp===me?card(g.hint==='on'?`Category: ${esc(cat)}`:'No hint. Good luck.',"You're the imposter",'hot',an)+say('Blend in. Listen to the clues and fake one of your own.')
+        :card(`Your secret word · ${esc(cat)}`,esc(word),'gold',an);
+      return c+dark(`<p>Go round the circle. Everyone says <b>one word</b> linked to the secret word.</p><p class="big2">${nm(g.first)} starts</p>`,' gap')+nextBtn('Time to vote','vote');
+    }
+    const pool=players;
+    if(!allIn(g,pool))return dark('<p class="big2">Who\'s the imposter?</p>',an)+pickBtns(players.filter(p=>p.id!==me),'v',myV(g))+counter(g,pool,'voted');
+    const t=tally(resp(g,pool)),top=t[0],caught=top&&top[0]===g.imp&&!(t[1]&&t[1][1]===top[1]);
+    return dark(`<p class="mute">The imposter was</p><p class="big2">${nm(g.imp)}</p><p>The word was <b>${esc(word)}</b></p>`+(caught?`<p><b>Caught!</b> ${nm(g.imp)} gets one last chance: guess the word out loud to steal the win.</p>`:'<p><b>The imposter got away with it.</b></p>')+voteBars(t),an)+nextBtn('Next round');
+  },
+  act(a,x,g){
+    if(a==='vote')G({phase:'vote',round:R()});
+    else if(a==='v')P({v:x,vr:g.round});
+    else if(a==='next')G({phase:'clues',qi:g.qi+1,imp:rand().id,first:rand().id,round:R()});
+  }};
+
+GAMES.bluff={name:'Bluff',blurb:'Weird true facts. Write a fake answer and fool your friends.',
+  how:'Each round shows a strange true fact with a blank. Everyone writes a convincing <b>fake</b> answer. Then all the answers are mixed with the real one and you try to pick the truth. 2 points for finding the truth, 1 point for every person who falls for your lie.',
+  min:3,start:()=>({qs:shuffleN(BLUFF.length),qi:0,phase:'write',scores:{}}),
+  view(g){
+    const [q,ans]=qOf(g,BLUFF),an=anim(g),fact=esc(q).replace('___','<u>_____</u>');
+    if(g.phase==='write'){
+      let h=card('Fill the blank with a believable lie',fact,'gold',an);
+      if(myV(g))h+=say(`Your lie: <b>${esc(myV(g))}</b>`);
+      else h+=form('lie',field('lie','Your fake answer',40),'Lock in my lie');
+      h+=counter(g,null,'lies in');
+      if(allIn(g))h+=nextBtn('Show the answers','opts');
+      return h+board(g.scores);
+    }
+    const voted=myV(g),pool=players;
+    if(!allIn(g,pool))return card('Which one is the truth?',fact,'gold',an)+`<div class="col">${g.opts.map((o,i)=>`<button data-a="choose" data-x="${i}" class="${voted===String(i)?'on':''}" ${o.by.includes(me)?'disabled':''}>${esc(o.t)}${o.by.includes(me)?' (yours)':''}</button>`).join('')}</div>`+counter(g,pool,'picked');
+    const rs=resp(g,pool);
+    return card('',fact,'gold',an)+`<div class="col">${g.opts.map((o,i)=>{const who=rs.filter(p=>p.v===String(i)).map(p=>nm(p.id));return `<div class="res ${o.truth?'truth':''}"><b>${esc(o.t)}</b><span>${o.truth?'The truth':'Lie by '+o.by.map(nm).join(' & ')}${who.length?' · picked by '+who.join(', '):''}</span></div>`}).join('')}</div>`+board(bluffScore(g))+nextBtn('Next fact');
+  },
+  act(a,x,g,el){
+    const [,ans]=qOf(g,BLUFF);
+    if(a==='lie'){const v=el.elements.lie.value.trim();if(!v)return;if(norm(v)===norm(ans))return err("That's the real answer! Write a lie instead.");P({v,vr:g.round})}
+    else if(a==='opts'){
+      const m=new Map();resp(g).forEach(p=>{const k=norm(p.v);if(!m.has(k))m.set(k,{t:p.v,by:[]});m.get(k).by.push(p.id)});
+      G({phase:'pick',opts:shuf([...m.values(),{t:ans,by:[],truth:true}]),round:R()});
+    }
+    else if(a==='choose')P({v:x,vr:g.round});
+    else if(a==='next')G({scores:bluffScore(g),phase:'write',qi:g.qi+1,round:R(),opts:null});
+  }};
+function bluffScore(g){let s={...g.scores};resp(g).forEach(p=>{const o=g.opts[+p.v];if(!o)return;if(o.truth)s=add(s,p.id,2);else o.by.forEach(id=>{if(id!==p.id)s=add(s,id,1)})});return s}
+
+GAMES.twotruths={name:'Two Truths & a Lie',blurb:'Three facts about you. Can they spot the fake?',
+  how:'Everyone secretly writes two true things about themselves and one lie. Then each person is put in the spotlight and the group votes on which is the lie. Guessers score for spotting it, and you score for everyone you fool.',
+  min:3,start:()=>({phase:'write',sid:R(),scores:{}}),
+  view(g){
+    const an=anim(g);
+    if(g.phase==='write'){
+      const subs=players.filter(p=>p.tts===g.sid),mine=pl(me)||{};
+      let h=mine.tts===g.sid?dark('<p class="big2">Yours are in</p><p class="mute">Waiting for everyone else…</p>',an)
+        :dark('<p class="big2">Write yours</p><p class="mute">Make the truths sound fake and the lie sound real. They get shuffled.</p>',an)+form('ttsub',`<label>Truth</label>${field('t1','Something true about you')}<label>Another truth</label>${field('t2','Something else true')}<label>The lie</label>${field('l','Something believable but false')}`,'Lock them in');
+      h+=say(`${subs.length} of ${players.length} ready`);
+      if(subs.length>=players.length)h+=nextBtn('Start guessing','ttstart');
+      else if(subs.length>=2)h+=`<div class="c"><button class="link" data-a="ttstart">Start without the rest</button></div>`;
+      return h;
+    }
+    if(g.phase==='done')return dark('<p class="big2">That\'s everyone!</p>',an)+board(g.scores,'Final scores')+nextBtn('Play again','end');
+    const sp=g.order[g.oi],P_=pl(sp);
+    if(!P_||!P_.tt)return dark(`<p class="mute">${nm(sp)} left the game.</p>`)+nextBtn('Next person');
+    const pool=players.filter(p=>p.id!==sp),st=P_.tt;
+    if(!allIn(g,pool)){
+      let h=dark(`<p class="mute">Spot the lie</p><p class="big2">${nm(sp)}</p>`,an);
+      if(sp===me)return h+`<div class="col">${g.perm.map(i=>`<div class="res">${esc(st[i])}</div>`).join('')}</div>`+say('Poker face. Everyone is guessing your lie.')+counter(g,pool,'guessed');
+      return h+`<div class="col">${g.perm.map(i=>`<button data-a="g" data-x="${i}" class="${myV(g)===String(i)?'on':''}">${esc(st[i])}</button>`).join('')}</div>`+counter(g,pool,'guessed');
+    }
+    const rs=resp(g,pool);
+    return dark(`<p class="big2">${nm(sp)}</p>`,an)+`<div class="col">${g.perm.map(i=>{const who=rs.filter(p=>p.v===String(i)).map(p=>nm(p.id));return `<div class="res ${i===2?'lie':''}"><b>${esc(st[i])}</b><span>${i===2?'THE LIE':'True'}${who.length?' · '+who.join(', '):''}</span></div>`}).join('')}</div>`+board(ttScore(g,rs,sp))+nextBtn('Next person');
+  },
+  act(a,x,g,el){
+    if(a==='ttsub'){const v=['t1','t2','l'].map(k=>el.elements[k].value.trim());if(v.some(s=>!s))return err('Fill in all three');P({tt:v,tts:g.sid})}
+    else if(a==='ttstart')G({phase:'guess',order:shuf(players.filter(p=>p.tts===g.sid).map(p=>p.id)),oi:0,perm:shuf([0,1,2]),round:R()});
+    else if(a==='g')P({v:x,vr:g.round});
+    else if(a==='next'){
+      const sp=g.order[g.oi],scores=pl(sp)&&pl(sp).tt?ttScore(g,resp(g,players.filter(p=>p.id!==sp)),sp):g.scores,oi=g.oi+1;
+      G(oi>=g.order.length?{scores,phase:'done',round:R()}:{scores,oi,perm:shuf([0,1,2]),round:R()});
+    }
+  }};
+function ttScore(g,rs,sp){let s={...g.scores};rs.forEach(p=>{if(p.v==='2')s=add(s,p.id,1);else s=add(s,sp,1)});return s}
+
+const ROLE={mafia:['Mafia','Each night, agree with your team on who to kill. By day, blend in.','hot'],doctor:['Doctor','Each night, pick one person to save. You can pick yourself.','gold'],detective:['Detective','Each night, pick one person to investigate. You find out if they\'re mafia.','gold'],villager:['Villager','No powers. Find the mafia and vote them out by day.','gold']};
+GAMES.mafia={name:'Mafia',blurb:'Secret roles. Night kills. Day trials.',
+  how:'Your phone secretly tells you your role. At night everyone taps their phone (so no one can tell who\'s doing what) while the mafia choose a victim, the doctor saves someone and the detective investigates. By day you argue and vote someone out. The town wins when all mafia are gone. The mafia win when they equal the town.',
+  min:5,start(){
+    const ids=shuf(players.map(p=>p.id)),n=ids.length,m=n>=9?3:n>=7?2:1,roles={};
+    ids.forEach((id,i)=>roles[id]=i<m?'mafia':i===m?'doctor':i===m+1?'detective':'villager');
+    return {roles,alive:ids,phase:'roles',night:0};
+  },
+  view(g){
+    const an=anim(g),role=g.roles[me],alive=g.alive.includes(me),A=g.alive.filter(id=>pl(id)),mafia=A.filter(id=>g.roles[id]==='mafia');
+    const roleCard=()=>{if(!role)return dark('<p class="mute">You joined after roles were dealt. Watch this round.</p>');const r=ROLE[role];return card(r[1],"You're "+(role==='mafia'?'':'the ')+r[0],r[2],an)+(role==='mafia'?say('Your team: '+Object.keys(g.roles).filter(id=>g.roles[id]==='mafia').map(nm).join(', ')):'')};
+    const win=mafiaWin(g.alive.filter(id=>pl(id)),g.roles);
+    if(g.phase==='over'||((g.phase==='morning')&&win))return dark(`<p class="mute">Game over</p><p class="big2">${(g.winner||win)==='town'?'The town wins!':'The mafia win!'}</p>`+`<div class="col">${Object.keys(g.roles).map(id=>`<div class="res ${g.roles[id]==='mafia'?'lie':''}"><b>${nm(id)}</b><span>${ROLE[g.roles[id]][0]}${g.alive.includes(id)?'':' · dead'}</span></div>`).join('')}</div>`,an)+nextBtn('Play again','end');
+    if(g.phase==='roles')return roleCard()+say('Keep your screen hidden. When everyone has seen theirs:')+nextBtn('Night falls','night');
+    if(g.phase==='night'){
+      const done=A.every(id=>{const p=pl(id);return p&&p.vr===g.round}),picks=mafia.map(id=>pl(id).vr===g.round?pl(id).v:null),agree=picks.length&&picks.every(v=>v&&v===picks[0]);
+      let h=dark(`<p class="mute">Night ${g.night}</p><p class="big2">Everyone close your eyes</p><p class="mute">Everyone taps their phone now, so nobody can tell who's doing what.</p>`,an);
+      if(!alive)h+=say("You're dead. Stay quiet and enjoy the show.");
+      else if(role==='mafia'){h+=say('Mafia: pick who to kill. Your team must all agree.')+pickBtns(A.filter(id=>g.roles[id]!=='mafia').map(pl),'nv',myV(g))+say(mafia.filter(id=>id!==me).map(id=>`${nm(id)}: ${pl(id).vr===g.round?nm(pl(id).v):'not picked yet'}`).join(' · '))}
+      else if(role==='doctor')h+=say('Doctor: who do you save tonight?')+pickBtns(A.map(pl),'nv',myV(g));
+      else if(role==='detective')h+=myV(g)?dark(`<p class="mute">Your investigation</p><p class="big2">${nm(myV(g))} ${g.roles[myV(g)]==='mafia'?'IS mafia':'is NOT mafia'}</p>`,' gap'):say('Detective: who do you investigate?')+pickBtns(A.filter(id=>id!==me).map(pl),'nv');
+      else h+=myV(g)?say('Sleeping… keep looking busy.'):say('Villager: tap so nobody can tell you have no power.')+nextBtn("I'm asleep",'zz');
+      if(done&&agree)h+=nextBtn('Wake everyone up','wake');else h+=say(`${A.filter(id=>pl(id).vr===g.round).length} of ${A.length} done`)+(done&&!agree?say('The mafia still need to agree…'):'');
+      return h;
+    }
+    if(g.phase==='morning')return dark(`<p class="mute">Morning</p>`+(g.died?`<p class="big2">${nm(g.died)} was killed</p><p>They were ${ROLE[g.roles[g.died]][0]==='Villager'?'a villager':'the '+ROLE[g.roles[g.died]][0].toLowerCase()}.</p>`:'<p class="big2">Nobody died</p><p>The doctor saved someone last night.</p>'),an)+(alive?'':say("You're dead — no talking."))+nextBtn('Start the trial','day');
+    if(g.phase==='day'){
+      const pool=A.map(pl);
+      if(!allIn(g,pool))return dark('<p class="big2">Who do you vote out?</p><p class="mute">Argue it out, then vote. A majority is needed.</p>',an)+(alive?pickBtns(pool.filter(p=>p.id!==me),'v',myV(g))+`<div class="c"><button class="link ${myV(g)==='skip'?'on':''}" data-a="v" data-x="skip">Skip the vote</button></div>`:say("You're dead, so you can't vote."))+counter(g,pool,'voted');
+      const out=dayOut(g,pool);
+      return dark(out?`<p class="mute">The town voted out</p><p class="big2">${nm(out)}</p><p>They were ${g.roles[out]==='mafia'?'<b>MAFIA</b>':'the '+ROLE[g.roles[out]][0].toLowerCase()}.</p>`:'<p class="big2">No majority</p><p class="mute">Nobody is voted out today.</p>',an)+voteBars(tally(resp(g,pool)).map(([id,n])=>[id,n]).filter(r=>r[0]!=='skip'))+nextBtn('Continue','dayend');
+    }
+    return '';
+  },
+  act(a,x,g){
+    if(a==='night')G({phase:'night',round:R(),night:(g.night||0)+1});
+    else if(a==='nv'||a==='v')P({v:x,vr:g.round});
+    else if(a==='zz')P({v:'z',vr:g.round});
+    else if(a==='wake'){
+      const A=g.alive.filter(id=>pl(id)),mafia=A.filter(id=>g.roles[id]==='mafia'),kill=pl(mafia[0]).v,doc=A.find(id=>g.roles[id]==='doctor'),save=doc?pl(doc).v:null;
+      const died=kill&&kill!==save?kill:null;
+      G({phase:'morning',died,alive:g.alive.filter(id=>id!==died),round:R()});
+    }
+    else if(a==='day')G({phase:'day',round:R()});
+    else if(a==='dayend'){
+      const A=g.alive.filter(id=>pl(id)),out=dayOut(g,A.map(pl)),alive=g.alive.filter(id=>id!==out),w=mafiaWin(alive.filter(id=>pl(id)),g.roles);
+      G(w?{phase:'over',winner:w,alive,round:R()}:{phase:'night',alive,round:R(),night:g.night+1});
+    }
+  }};
+function mafiaWin(alive,roles){const m=alive.filter(id=>roles[id]==='mafia').length;if(!m)return 'town';if(m>=alive.length-m)return 'mafia';return null}
+function dayOut(g,pool){const rs=resp(g,pool),t=tally(rs).filter(r=>r[0]!=='skip'),top=t[0];return top&&top[1]>pool.length/2?top[0]:null}
+
+GAMES.nhie={name:'Never Have I Ever',blurb:'Tap "I have" and watch everyone get exposed.',
+  how:'Everyone answers on their own phone. When everyone is in, the names of who HAS done it get revealed. Drink, confess, or both.',
+  min:2,start:()=>({qs:shuffleN(NHIE.length),qi:0,tally:{}}),
+  view(g){
+    const an=anim(g),h=card('Never have I ever…',esc(qOf(g,NHIE)),'gold',an);
+    if(!allIn(g))return h+`<div class="two"><button data-a="v" data-x="n" class="${myV(g)==='n'?'on':''}">Never</button><button data-a="v" data-x="y" class="got ${myV(g)==='y'?'on':''}">I have</button></div>`+counter(g,null,'answered');
+    const guilty=resp(g).filter(p=>p.v==='y');
+    return h+dark(guilty.length?`<p class="mute">Guilty</p><p class="big2">${guilty.map(p=>nm(p.id)).join(', ')}</p><p class="mute">Drink, then explain yourselves.</p>`:'<p class="big2">Nobody?</p><p class="mute">Liars. All of you.</p>',' gap')+board(nhieT(g),'Most guilty')+nextBtn('Next');
+  },
+  act(a,x,g){
+    if(a==='v')P({v:x,vr:g.round});
+    else if(a==='next')G({tally:nhieT(g),qi:g.qi+1,round:R()});
+  }};
+function nhieT(g){let t={...g.tally};resp(g).forEach(p=>{if(p.v==='y')t=add(t,p.id,1)});return t}
+
+GAMES.wst={name:'Who Said That?',blurb:'Anonymous answers. Guess who wrote each one.',
+  how:'Everyone answers the prompt anonymously. Then the answers are shown one at a time and everyone guesses who wrote it. The author can vote too, so bluff. You score for every correct guess, and the author scores for everyone they fool.',
+  min:3,start:()=>({qs:shuffleN(WST.length),qi:0,phase:'write',scores:{}}),
+  view(g){
+    const an=anim(g),pr=esc(qOf(g,WST));
+    if(g.phase==='write'){
+      let h=card('Answer anonymously',pr,'gold',an);
+      h+=myV(g)?say('Your answer is in. Act natural.'):form('wsub',field('ans','Your answer',140,true),'Submit anonymously');
+      h+=counter(g,null,'answered');
+      if(allIn(g)&&resp(g).length)h+=nextBtn('Read the answers','wread');
+      return h+board(g.scores);
+    }
+    const a_=g.ans[g.ai];
+    const h=card(`${pr} · answer ${g.ai+1} of ${g.ans.length}`,'"'+esc(a_.t)+'"','dark',an);
+    if(!allIn(g))return h+say('Who wrote this?')+pickBtns(players,'v',myV(g))+counter(g,null,'guessed');
+    const rs=resp(g),right=rs.filter(p=>p.v===a_.by&&p.id!==a_.by);
+    return h+dark(`<p class="mute">It was</p><p class="big2">${nm(a_.by)}</p><p class="mute">${right.length?'Got it right: '+right.map(p=>nm(p.id)).join(', '):'Nobody guessed it.'}</p>`,' gap')+board(wstScore(g))+nextBtn(g.ai+1<g.ans.length?'Next answer':'Next prompt');
+  },
+  act(a,x,g,el){
+    if(a==='wsub'){const v=el.elements.ans.value.trim();if(!v)return;P({v,vr:g.round})}
+    else if(a==='wread')G({phase:'guess',ans:shuf(resp(g).map(p=>({by:p.id,t:p.v}))),ai:0,round:R()});
+    else if(a==='v')P({v:x,vr:g.round});
+    else if(a==='next'){const s=wstScore(g);G(g.ai+1<g.ans.length?{scores:s,ai:g.ai+1,round:R()}:{scores:s,phase:'write',qi:g.qi+1,ans:null,round:R()})}
+  }};
+function wstScore(g){const a_=g.ans[g.ai];let s={...g.scores};resp(g).forEach(p=>{if(p.id===a_.by)return;if(p.v===a_.by)s=add(s,p.id,1);else s=add(s,a_.by,1)});return s}
+
+GAMES.tod={name:'Truth or Dare',blurb:'The classic, with nastier cards.',
+  how:'The game picks whose turn it is. They choose Truth or Dare on their phone, and everyone sees the card. Do it, or chicken out and get it on the chicken board forever.',
+  min:2,start:()=>({ts:shuffleN(TRUTHS.length),ds:shuffleN(DARES.length),ti:0,di:0,who:rand().id,phase:'choose',chick:{}}),
+  view(g){
+    const an=anim(g);
+    if(g.phase==='choose'){
+      if(g.who===me)return dark('<p class="big2">Your turn</p><p class="mute">Choose wisely.</p>',an)+`<div class="two"><button class="big gold" data-a="pick" data-x="t">Truth</button><button class="big" data-a="pick" data-x="d">Dare</button></div>`;
+      return dark(`<p class="big2">${nm(g.who)}</p><p class="mute">is choosing truth or dare…</p>`,an)+board(g.chick,'Chicken board');
+    }
+    const txt=g.kind==='t'?TRUTHS[g.ci]:DARES[g.ci];
+    return card(`${nm(g.who)} · ${g.kind==='t'?'Truth':'Dare'}`,esc(txt),g.kind==='t'?'gold':'hot',an)+`<div class="two"><button data-a="chicken">Chickened out</button><button class="got" data-a="next">Done it</button></div>`+board(g.chick,'Chicken board');
+  },
+  act(a,x,g){
+    if(a==='pick')G(x==='t'?{phase:'show',kind:'t',ci:g.ts[g.ti%g.ts.length],ti:g.ti+1}:{phase:'show',kind:'d',ci:g.ds[g.di%g.ds.length],di:g.di+1});
+    else if(a==='chicken')G({chick:add(g.chick,g.who,1),phase:'choose',who:nextOf(g.who),round:R()});
+    else if(a==='next')G({phase:'choose',who:nextOf(g.who),round:R()});
+  }};
+
+function split(name,blurb,how,deck,parse){return {name,blurb,how,min:2,
+  start:()=>({qs:shuffleN(deck.length),qi:0}),
+  view(g){
+    const it=parse(qOf(g,deck)),an=anim(g);
+    let h=card(it.small,it.q,'gold',an);
+    if(!allIn(g))return h+`<div class="two vs"><button class="${it.ca||''} ${myV(g)==='a'?'on':''}" data-a="v" data-x="a">${it.a}</button><button class="${it.cb||''} ${myV(g)==='b'?'on':''}" data-a="v" data-x="b">${it.b}</button></div>`+counter(g,null,'voted');
+    const rs=resp(g),A=rs.filter(p=>p.v==='a'),B=rs.filter(p=>p.v==='b'),n=Math.max(1,rs.length);
+    const row=(l,arr)=>`<div class="split"><div class="sl"><b>${l}</b><span>${Math.round(arr.length/n*100)}%</span></div><div class="sb"><i style="width:${arr.length/n*100}%"></i></div><p class="mute">${arr.map(p=>nm(p.id)).join(', ')||'Nobody'}</p></div>`;
+    const minority=A.length===B.length?'Dead even. Everyone drinks.':`Minority drinks: ${(A.length<B.length?A:B).map(p=>nm(p.id)).join(', ')||'nobody'}`;
+    return h+dark(row(it.a,A)+row(it.b,B)+`<p><b>${minority}</b></p>`,' gap')+nextBtn('Next');
+  },
+  act(a,x,g){if(a==='v')P({v:x,vr:g.round});else if(a==='next')G({qi:g.qi+1,round:R()})}}}
+GAMES.wyr=split('Would You Rather','Impossible choices. See who agrees with you.','Everyone votes in secret. When everyone is in, the split is revealed with names. The minority drinks.',WYR,s=>{const [a,b]=s.split('|');return {small:'Would you rather…',q:esc(a)+' <em>or</em> '+esc(b),a:esc(a),b:esc(b)}});
+GAMES.flags=split('Red Flag or Green Flag','Dating dealbreakers. Defend your vote.','Everyone votes red flag or green flag. The split is revealed with names, and then you argue about it.',FLAGS,s=>({small:'Red flag or green flag?',q:esc(s),a:'Red flag',b:'Green flag',ca:'red',cb:'green'}));
+
+GAMES.wave={name:'Wavelength',blurb:'Read each other\'s minds on a sliding scale.',
+  how:'One person secretly sees a target on a scale (like Cold to Hot) and types a clue that sits at that point. Everyone else slides to where they think the target is. Closer guesses score more, up to 4 points.',
+  min:3,start:()=>({qs:shuffleN(WAVE.length),qi:0,phase:'clue',giver:rand().id,target:5+Math.floor(Math.random()*91),scores:{}}),
+  view(g){
+    const [l,r]=qOf(g,WAVE).split('|'),an=anim(g);
+    const spec=(marks,target)=>`<div class="spec"><div class="track">${target!=null?`<div class="zone" style="left:${Math.max(0,target-10)}%;width:${Math.min(100,target+10)-Math.max(0,target-10)}%"></div><div class="tgt" style="left:${target}%"></div>`:''}${(marks||[]).map(m=>`<div class="mk" style="left:${m.p}%"><span>${m.n}</span></div>`).join('')}</div><div class="ends"><b>${esc(l)}</b><b>${esc(r)}</b></div></div>`;
+    if(g.phase==='clue'){
+      if(g.giver===me)return dark(`<p class="big2">You're the clue-giver</p><p class="mute">Only you can see the target. Type a clue that sits right there on the scale.</p>`,an)+spec([],g.target)+form('clue',field('clue','Your clue',60),'Send clue');
+      return dark(`<p class="big2">${nm(g.giver)}</p><p class="mute">is thinking of a clue…</p>`,an)+spec([])+board(g.scores);
+    }
+    const pool=players.filter(p=>p.id!==g.giver),clue=card(`${nm(g.giver)}'s clue`,'"'+esc(g.clue)+'"','gold',an);
+    if(!allIn(g,pool)){
+      if(g.giver===me)return clue+spec([],g.target)+say('Waiting for guesses. No hints!')+counter(g,pool,'locked in');
+      if(myV(g)!=null)return clue+spec([{p:myV(g),n:'You'}])+say('Locked in.')+counter(g,pool,'locked in');
+      return clue+`<form class="frm" data-a="guess"><input type="range" min="0" max="100" value="50" name="wl" id="wl_${g.round}" aria-label="Your guess">`+spec([])+`<button type="submit" class="big">Lock in</button></form>`+counter(g,pool,'locked in');
+    }
+    const rs=resp(g,pool);
+    return clue+spec(rs.map(p=>({p:p.v,n:nm(p.id)})),g.target)+`<div class="col">${rs.map(p=>`<div class="res"><b>${nm(p.id)}</b><span>${wpts(p.v,g.target)} points</span></div>`).join('')}</div>`+board(waveScore(g,rs))+nextBtn('Next round');
+  },
+  act(a,x,g,el){
+    if(a==='clue'){const v=el.elements.clue.value.trim();if(!v)return;G({phase:'guess',clue:v,round:R()})}
+    else if(a==='guess')P({v:+el.elements.wl.value,vr:g.round});
+    else if(a==='next')G({scores:waveScore(g,resp(g,players.filter(p=>p.id!==g.giver))),phase:'clue',giver:nextOf(g.giver),target:5+Math.floor(Math.random()*91),qi:g.qi+1,clue:null,round:R()});
+  }};
+const wpts=(v,t)=>{const d=Math.abs(v-t);return d<=4?4:d<=10?3:d<=17?2:0};
+function waveScore(g,rs){let s={...g.scores};let tot=0;rs.forEach(p=>{const n=wpts(p.v,g.target);tot+=n;s=add(s,p.id,n)});if(rs.length)s=add(s,g.giver,Math.round(tot/rs.length));return s}
+
+const ORDER=['mlt','headsup','imposter','nhie','wst','tod','wyr','flags','bluff','twotruths','fishbowl','wave','mafia'];
+
+/* ---------- screens ---------- */
+function err(t){const e=$('err');if(e)e.textContent=t}
+function setStage(h){
+  if(h===lastHtml)return;
+  const st=$('stage'),vals={};
+  st.querySelectorAll('input,textarea').forEach(i=>{if(i.id)vals[i.id]=i.value});
+  const a=document.activeElement,aid=a&&st.contains(a)?a.id:null,ss=a&&a.selectionStart;
+  st.innerHTML=h;lastHtml=h;
+  for(const k in vals){const i=document.getElementById(k);if(i)i.value=vals[k]}
+  if(aid){const i=document.getElementById(aid);if(i){i.focus();try{i.setSelectionRange(ss,ss)}catch(e){}}}
+}
+const chips=()=>`<div class="chips">${players.map(p=>`<span class="chip ${p.id===me?'me':''}">${esc(p.name)}${p.id===me?' (you)':''}<button data-a="kick" data-x="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')}</div>`;
 function render(){
-  if(!gotP||!gotG)return;
-  const mine=players.find(p=>p.id===me);
-  if(!mine){show('join');return}
-  if(!game||game.status!=='play'){renderLobby();return}
-  renderPlay();
-}
-function renderLobby(){
-  show('lobby');drawn=-1;
-  $('chips').innerHTML=players.map(p=>`<span class="chip ${p.id===me?'me':''}">${esc(p.name)}${p.id===me?' (you)':''}<button data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
-  document.querySelectorAll('#modeOpts .opt').forEach(b=>b.classList.toggle('on',b.dataset.v===selMode));
-  document.querySelectorAll('#deckOpts .opt').forEach(b=>b.classList.toggle('on',b.dataset.v===selDeck));
-  const need=selMode==='vote'?3:2;
-  $('startBtn').disabled=players.length<need;
-  $('startHint').textContent=players.length<need?`Need at least ${need} players for this mode`:'Anyone can press Start — it starts for everyone.';
-}
-function renderPlay(){
-  show('play');
-  const g=game,nsfw=g.deck==='nsfw';
-  $('pill').className='pill'+(nsfw?' nsfw':'');
-  $('pill').textContent=(g.mode==='secret'?'Secret question':'Group vote')+' · '+(nsfw?'NSFW':'Truth');
-  const cls='card '+(nsfw?'nsfw':'');
-  const anim=drawn!==g.round?' pop':'';drawn=g.round;
-  let h='';
-  if(g.mode==='secret'){
-    const asker=g.asker,askerName=esc(nameOf(asker));
-    if(g.phase==='ask'){
-      if(asker===me){
-        h=`<div class="${cls}${anim}"><small>Only you can see this. Who's most likely to…</small><div class="q">${esc(qText(g))}</div></div>
-        <p class="say">Say a name out loud, then tap them:</p>
-        <div class="pick">${players.filter(p=>p.id!==me).map(p=>`<button data-pick="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;
-      }else{
-        h=`<div class="card dark${anim}"><p class="big2">${askerName}</p><p class="mute">is reading a secret question… wait for them to say a name.</p></div><div style="text-align:center;margin-top:12px"><button class="link" id="nextBtn">Skip their turn</button></div>`;
-      }
-    }else{
-      const done=spun[g.round];
-      const heads=g.coin==='heads';
-      h=`<div class="card dark${anim}"><p class="mute" style="margin:0">${askerName} picked</p><p class="big2">${esc(nameOf(g.target))}</p>
-        <div class="coin ${done?'':'spin'}" id="coin">${done?(heads?'HEADS':'TAILS'):''}</div>`;
-      if(done){
-        h+=heads?`<p style="margin:0;font-weight:800">Heads — the question gets revealed.</p></div>
-          <div class="${cls}" style="margin-top:14px"><small>${askerName} has to read it out loud. Who's most likely to…</small><div class="q">${esc(qText(g))}</div></div>`
-          :`<p style="margin:0;font-weight:800">Tails — the question stays secret.</p><p class="mute" style="margin:4px 0 0">${esc(nameOf(g.target))} will never know why.</p></div>`;
-        h+=`<button class="big next" id="nextBtn">Next turn</button>`;
-      }else{
-        h+=`<p class="mute" style="margin:0">Flipping the coin…</p></div>`;
-        setTimeout(()=>{spun[g.round]=true;render()},1650);
-      }
-    }
-  }else{
-    const voters=players.filter(p=>p.vr===g.round);
-    const all=voters.length>=players.length||g.reveal===g.round;
-    const myVote=(players.find(p=>p.id===me)||{}).vr===g.round?players.find(p=>p.id===me).vote:null;
-    h=`<div class="${cls}${anim}"><small>Who's most likely to…</small><div class="q">${esc(qText(g))}</div></div>`;
-    if(!all){
-      h+=`<p class="say">${myVote?'Vote locked in. You can still change it.':'Tap who you think it is. Votes stay secret.'}</p>
-      <div class="pick">${players.map(p=>`<button data-vote="${esc(p.id)}" class="${myVote===p.id?'on':''}">${esc(p.name)}</button>`).join('')}</div>
-      <p class="say">${voters.length} of ${players.length} voted</p>
-      <div style="text-align:center"><button class="link" id="forceBtn">Someone's AFK — close voting now</button></div>`;
-    }else{
-      const t={};voters.forEach(v=>{if(v.vote)t[v.vote]=(t[v.vote]||0)+1});
-      const rows=Object.entries(t).sort((a,b)=>b[1]-a[1]);
-      const top=rows[0],maj=top&&top[1]>voters.length/2;
-      if(maj){
-        h+=`<div class="card dark" style="margin-top:14px"><p class="mute" style="margin:0">The majority has spoken</p><p class="big2">${esc(nameOf(top[0]))}</p>
-        <div class="bars">${rows.map(([id,n])=>`<div class="bar"><span>${esc(nameOf(id))}</span><div><i style="width:${n/top[1]*100}%"></i></div><b>${n}</b></div>`).join('')}</div></div>`;
-      }else{
-        h+=`<div class="card dark" style="margin-top:14px"><p class="big2">No majority</p><p class="mute">Nobody got more than half the votes, so the result stays hidden. Moving on.</p></div>`;
-      }
-      h+=`<button class="big next" id="nextBtn">Next question</button>`;
-    }
+  if(!ready)return;
+  if(!pl(me)){$('join').classList.remove('hide');$('stage').classList.add('hide');$('status').classList.add('hide');return}
+  $('join').classList.add('hide');$('status').classList.add('hide');$('stage').classList.remove('hide');
+  const g=game;
+  if(!g||!g.app||!GAMES[g.app]||g.status==='menu'){
+    setStage(`<div class="panel"><div class="row2"><b>${players.length} playing</b><button class="link" data-a="leave">Leave</button></div>${chips()}<p class="mute sm">Waiting for friends? Send them this link.</p></div><p class="lbl">Pick a game</p><div class="menu">${ORDER.map(k=>`<button data-a="pickgame" data-x="${k}"><b>${GAMES[k].name}</b><span>${GAMES[k].blurb}</span><em>${GAMES[k].min}+ players</em></button>`).join('')}</div>`);
+    return;
   }
-  $('stage').innerHTML=h;
+  const GM=GAMES[g.app];
+  if(g.status!=='play'){
+    const need=GM.minFor?GM.minFor():GM.min;
+    setStage(`<div class="top"><button data-a="menu">‹ All games</button></div><div class="panel"><h2>${GM.name}</h2><p class="how">${GM.how}</p>${GM.opts?GM.opts():''}</div><div class="panel"><div class="row2"><b>Playing (${players.length})</b><button class="link" data-a="leave">Leave</button></div>${chips()}</div><button class="big" data-a="start" ${players.length<need?'disabled':''}>Start ${GM.name}</button><p class="say">${players.length<need?`Need at least ${need} players`:'Anyone can press Start. It starts for everyone.'}</p>`);
+    return;
+  }
+  let body='';
+  try{body=GM.view(g)}catch(e){console.error(e);body=dark('<p class="big2">Something glitched</p><p class="mute">Press End and start again.</p>')}
+  setStage(`<div class="top"><button data-a="end">End</button><span class="pill">${GM.name}</span></div>`+body);
 }
 
-async function write(path,data,merge){
-  try{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,data,merge:!!merge})});if(!r.ok)throw new Error(r.status)}
-  catch(e){status('Lost connection to the game. Check you are on the same Wi-Fi as the host, then refresh.')}
-}
-const del=path=>fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,del:true})}).catch(()=>{});
-function nextRound(){
-  const g=game,r=g.round+1;
-  const data={...g,round:r,qi:g.qi+1,phase:'ask',target:null,coin:null};
-  if(g.mode==='secret'){
-    const i=players.findIndex(p=>p.id===g.asker);
-    data.asker=players[(i+1)%players.length].id;
-  }
-  write('game/main',data);
-}
-
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM'||b.disabled)return;
+  const a=b.dataset.a,x=b.dataset.x,g=game;
+  if(a==='pickgame')return GS({app:x,status:'lobby',round:R()});
+  if(a==='menu')return GS({status:'menu',round:R()});
+  if(a==='opt'){OPT[b.dataset.k]=x;lastHtml='';return render()}
+  if(a==='start')return GS({app:g.app,status:'play',round:R(),force:0,...GAMES[g.app].start()});
+  if(a==='end')return G({status:'lobby',round:R()});
+  if(a==='leave')return delP(me);
+  if(a==='kick')return delP(x);
+  if(!g||g.status!=='play')return;
+  if(a==='force')return G({force:g.round});
+  GAMES[g.app].act(a,x,g,b);
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form[data-a]');if(!f)return;e.preventDefault();
+  if(f.id==='joinForm')return;
+  if(game&&game.status==='play')GAMES[game.app].act(f.dataset.a,null,game,f);
+});
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nameIn').value.trim();if(!v)return;
   try{localStorage.setItem('mlt-name',v)}catch(e){}
-  write('players/'+me,{id:me,name:v,t:Date.now()});});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;del('players/'+b.dataset.id)});
-$('leaveBtn').addEventListener('click',()=>del('players/'+me));
-$('modeOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){selMode=b.dataset.v;renderLobby()}});
-$('deckOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){selDeck=b.dataset.v;renderLobby()}});
-$('startBtn').addEventListener('click',()=>{
-  const start=players[Math.floor(Math.random()*players.length)].id;
-  write('game/main',{status:'play',mode:selMode,deck:selDeck,qs:shuffle(DECKS[selDeck].length),qi:0,round:(game&&game.round||0)+1,phase:'ask',asker:start,target:null,coin:null,reveal:0});
-});
-$('endBtn').addEventListener('click',()=>write('game/main',{status:'lobby'},true));
-$('stage').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pick){write('game/main',{phase:'flip',target:b.dataset.pick,coin:Math.random()<.5?'heads':'tails'},true)}
-  else if(b.dataset.vote){write('players/'+me,{vote:b.dataset.vote,vr:game.round},true)}
-  else if(b.id==='forceBtn'){write('game/main',{reveal:game.round},true)}
-  else if(b.id==='nextBtn'){nextRound()}
-});
+  P({id:me,name:v,t:Date.now()});});
 try{const n=localStorage.getItem('mlt-name');if(n)$('nameIn').value=n}catch(e){}
+setInterval(()=>{if(game&&game.status==='play'&&GAMES[game.app]&&GAMES[game.app].tick)GAMES[game.app].tick(game)},300);
 
-const timer=setTimeout(()=>{if(!gotP)status('Still connecting… make sure you are on the same Wi-Fi as the host.')},10000);
+const tmo=setTimeout(()=>{if(!ready){$('status').innerHTML='<p>Still connecting… check your signal and refresh.</p>'}},10000);
 const es=new EventSource('/events');
 es.onmessage=e=>{
   const s=JSON.parse(e.data);
   players=Object.values(s.players||{}).filter(p=>p&&p.id&&p.name).sort((a,b)=>a.t-b.t);
-  game=s.game||null;
-  if(game&&game.mode){selMode=game.mode;selDeck=game.deck}
-  gotP=gotG=true;clearTimeout(timer);render();
+  game=s.game||null;busy=false;
+  if(game&&game.status!=='play'&&game.app==='mlt'&&game.mode){OPT.mode=game.mode;OPT.deck=game.deck}
+  ready=true;clearTimeout(tmo);render();
 };
-es.onerror=()=>{if(!gotP)status('Can\'t reach the game. Is the host\'s laptop running it, and are you on the same Wi-Fi?')};
+es.onerror=()=>{if(!ready)$('status').innerHTML='<p>Can\'t reach the game. The server may be waking up — give it a minute, then refresh.</p>'};
 }
+
 </script>
 </body>
 </html>
